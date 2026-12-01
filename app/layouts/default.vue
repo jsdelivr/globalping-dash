@@ -50,7 +50,7 @@
 					<AccountAvatar
 						:github-id="account.current.github_id"
 						:icon="account.current.org_id ? 'pi pi-building' : 'pi pi-user'"
-						class="size-6 rounded-full text-[1.1rem]"
+						class="-mr-0.5 size-6 rounded-full text-[1.1rem]"
 					/>
 					<p class="max-w-48 truncate font-semibold xl:max-w-64">{{ account.current.name }}<span v-if="account.current.org_id" class="ml-1 font-normal opacity-70">({{ account.personal.name }})</span></p>
 					<i class="pi pi-chevron-down" style="font-size: .7rem;"/>

@@ -26,3 +26,5 @@ jobs:
           pnpm install
           pnpm build
           pnpm lint
+      - name: Test preview refresh
+        run: node --test .github/scripts/refresh-directus-previews.test.mjs

@@ -17,7 +17,7 @@ export default defineNuxtConfig({
 			serverUrl: process.env.DASH_URL || 'https://dash.globalping.io',
 			gpAuthUrl: process.env.GP_AUTH_URL || 'https://auth.globalping.io',
 			directusUrl: process.env.DIRECTUS_URL || 'https://dash-directus.globalping.io',
-			directusPasswordLogin: false,
+			directusPreview: false,
 			gpApiUrl: process.env.GP_API_URL || 'https://api.globalping.io',
 			probeAdoptionPort: Number(process.env.PROBE_ADOPTION_PORT) || 7201,
 			gpSiteUrl: process.env.GP_SITE_URL || 'https://globalping.io',

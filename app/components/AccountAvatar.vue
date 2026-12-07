@@ -17,8 +17,8 @@
 	const props = defineProps<{ githubId?: string; icon?: string }>();
 	const config = useRuntimeConfig();
 
-	// Show sample avatars for the synthetic IDs in the Directus development seeds.
-	const developmentAvatarIds: Partial<Record<string, string>> = {
+	// Show sample avatars for the synthetic IDs in the Directus seeds.
+	const sampleAvatarIds: Partial<Record<string, string>> = {
 		1234567890: '583231', // john → Octocat
 		1234567892: '1', // turk → mojombo
 		2000000002: '480938', // teammate → Hubot
@@ -30,7 +30,7 @@
 
 	const avatarId = computed(() => {
 		const id = props.githubId;
-		return import.meta.dev && id ? developmentAvatarIds[id] ?? id : id;
+		return (import.meta.dev || config.public.directusPreview === true) && id ? sampleAvatarIds[id] ?? id : id;
 	});
 
 	const image = useTemplateRef<HTMLImageElement>('image');

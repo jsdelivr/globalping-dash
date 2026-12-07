@@ -1,4 +1,4 @@
-name: Refresh seeded Directus previews
+name: Refresh Directus previews
 
 on:
   push:

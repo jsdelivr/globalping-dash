@@ -118,11 +118,11 @@ const main = async () => {
 			}
 
 			if (await requestPreviewDeploy(COOLIFY_URL, COOLIFY_DIRECTUS_PREVIEW_UUID, COOLIFY_DEPLOY_TOKEN, number)) {
-				console.log(`Queued seeded dashboard refresh for Directus PR #${number}.`);
+				console.log(`Queued Directus preview refresh for PR #${number}.`);
 
 				if (dashboardDomain) {
 					const url = new URL(`https://pr-${number}.${dashboardDomain}/login?sign-in=directus`);
-					links.push(`- [Seeded dashboard for Directus PR #${number}](${url.href})`);
+					links.push(`- [Directus preview dashboard for PR #${number}](${url.href})`);
 				}
 			} else {
 				console.log(`No native preview for Directus PR #${number}.`);
@@ -137,7 +137,7 @@ const main = async () => {
 	}
 
 	if (failures.length) {
-		throw new AggregateError(failures, 'One or more seeded preview refreshes failed.');
+		throw new AggregateError(failures, 'One or more Directus preview refreshes failed.');
 	}
 };
 

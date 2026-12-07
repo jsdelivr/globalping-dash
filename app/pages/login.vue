@@ -20,6 +20,7 @@
 				<h2 class="text-4xl font-bold">Sign In</h2>
 				<Divider class="h-2 before:border-t-2"/>
 				<Button
+					v-if="!directusPasswordLogin"
 					class="h-12 w-full bg-black !text-left"
 					severity="contrast"
 					icon="pi pi-github"
@@ -28,8 +29,9 @@
 					@click="auth.login"
 				/>
 				<Button
-					v-if="showLocalLogin"
-					class="mt-3 h-12 w-full !text-left"
+					v-if="showDirectusLogin"
+					class="h-12 w-full !text-left"
+					:class="{ 'mt-3': !directusPasswordLogin }"
 					style="--p-primary-color: #64f; --p-primary-hover-color: #53e;"
 					icon-pos="right"
 					label="Sign in with Directus"
@@ -81,15 +83,16 @@
 
 	const auth = useAuth();
 	const route = useRoute();
+	const directusPasswordLogin = useRuntimeConfig().public.directusPasswordLogin === true;
 
 	const redirect = Array.isArray(route.query.redirect) ? route.query.redirect[0] : route.query.redirect;
 	const redirectParams = redirect ? new URL(redirect).searchParams : new URLSearchParams();
 
 	// A sign-in on the login URL itself wins over one inside the redirect.
 	const signIn = route.query['sign-in'] === undefined ? redirectParams.get('sign-in') ?? undefined : route.query['sign-in'];
-	const showLocalLogin = signIn === undefined
+	const showDirectusLogin = directusPasswordLogin || (signIn === undefined
 		? [ 'localhost', '127.0.0.1', '[::1]' ].includes(location.hostname)
-		: signIn === 'directus';
+		: signIn === 'directus');
 
 	const addCreditsDialog = ref(route.query.view === 'add-credits' || redirectParams.get('view') === 'add-credits');
 	const startAProbeDialog = ref(route.query.view === 'start-a-probe' || redirectParams.get('view') === 'start-a-probe');

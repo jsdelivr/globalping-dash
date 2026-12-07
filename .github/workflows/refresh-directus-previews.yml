@@ -1,0 +1,25 @@
+name: Refresh Directus previews
+
+on:
+  push:
+    branches: [ '**' ]
+  delete:
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    if: vars.COOLIFY_DIRECTUS_PREVIEW_UUID != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22.x
+      - run: node .github/scripts/refresh-directus-previews.mjs
+        env:
+          COOLIFY_DIRECTUS_PREVIEW_UUID: ${{ vars.COOLIFY_DIRECTUS_PREVIEW_UUID }}
+          COOLIFY_SEEDED_DASHBOARD_DOMAIN: ${{ vars.COOLIFY_SEEDED_DASHBOARD_DOMAIN }}
+          COOLIFY_DEPLOY_TOKEN: ${{ secrets.COOLIFY_DEPLOY_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}

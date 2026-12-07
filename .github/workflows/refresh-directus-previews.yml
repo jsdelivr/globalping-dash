@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   refresh:
-    if: github.repository == 'jsdelivr/globalping-dash' && (github.event_name != 'delete' || github.event.ref_type == 'branch') && vars.COOLIFY_DIRECTUS_PREVIEW_UUID != ''
+    if: vars.COOLIFY_DIRECTUS_PREVIEW_UUID != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -19,7 +19,6 @@ jobs:
           node-version: 22.x
       - run: node .github/scripts/refresh-directus-previews.mjs
         env:
-          COOLIFY_URL: ${{ vars.COOLIFY_URL }}
           COOLIFY_DIRECTUS_PREVIEW_UUID: ${{ vars.COOLIFY_DIRECTUS_PREVIEW_UUID }}
           COOLIFY_SEEDED_DASHBOARD_DOMAIN: ${{ vars.COOLIFY_SEEDED_DASHBOARD_DOMAIN }}
           COOLIFY_DEPLOY_TOKEN: ${{ secrets.COOLIFY_DEPLOY_TOKEN }}

@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url';
 
 const BACKEND_REPO = 'jsdelivr/globalping-dash-directus';
 const FRONTEND_REPO = 'https://github.com/jsdelivr/globalping-dash.git';
+const COOLIFY_DEPLOY_URL = 'https://app.coolify.io/api/v1/deploy';
 
 export const getPreviewIds = (pulls, branch, frontendRefs, isDeletion = false) => {
 	// Match the branch each preview selected before the deletion.
@@ -44,18 +45,12 @@ const listOpenPulls = async (token) => {
 	}
 };
 
-export const requestPreviewDeploy = async (baseUrl, uuid, token, number, request = fetch) => {
+export const requestPreviewDeploy = async (uuid, token, number, request = fetch) => {
 	if (!Number.isInteger(number) || number < 1 || number > 2147483647) {
 		throw new Error('A positive Directus PR number is required.');
 	}
 
-	const url = new URL('/api/v1/deploy', baseUrl);
-
-	if (url.protocol !== 'https:' || url.username || url.password) {
-		throw new Error('Use an HTTPS Coolify URL without credentials.');
-	}
-
-	const response = await request(url, {
+	const response = await request(COOLIFY_DEPLOY_URL, {
 		method: 'POST',
 		headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
 		// Frontend updates can share the backend SHA of an in-flight build.
@@ -83,9 +78,9 @@ export const requestPreviewDeploy = async (baseUrl, uuid, token, number, request
 };
 
 const main = async () => {
-	const { COOLIFY_URL, COOLIFY_DIRECTUS_PREVIEW_UUID, COOLIFY_DEPLOY_TOKEN, GITHUB_TOKEN } = process.env;
+	const { COOLIFY_DIRECTUS_PREVIEW_UUID, COOLIFY_DEPLOY_TOKEN, GITHUB_TOKEN } = process.env;
 
-	if (!COOLIFY_URL || !COOLIFY_DIRECTUS_PREVIEW_UUID || !COOLIFY_DEPLOY_TOKEN || !GITHUB_TOKEN) {
+	if (!COOLIFY_DIRECTUS_PREVIEW_UUID || !COOLIFY_DEPLOY_TOKEN || !GITHUB_TOKEN) {
 		throw new Error('The deploy-only Coolify preview configuration is incomplete.');
 	}
 
@@ -117,7 +112,7 @@ const main = async () => {
 				continue;
 			}
 
-			if (await requestPreviewDeploy(COOLIFY_URL, COOLIFY_DIRECTUS_PREVIEW_UUID, COOLIFY_DEPLOY_TOKEN, number)) {
+			if (await requestPreviewDeploy(COOLIFY_DIRECTUS_PREVIEW_UUID, COOLIFY_DEPLOY_TOKEN, number)) {
 				console.log(`Queued Directus preview refresh for PR #${number}.`);
 
 				if (dashboardDomain) {

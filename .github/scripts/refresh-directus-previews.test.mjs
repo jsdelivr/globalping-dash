@@ -49,7 +49,7 @@ test('deleting a branch refreshes previews that selected it as head or base', ()
 });
 
 test('missing native preview is a no-op, while other non-queued responses fail', async () => {
-	const deploy = (response) => requestPreviewDeploy('https://coolify.example.test', 'app-uuid', 'token', 12, async () => Response.json({
+	const deploy = (response) => requestPreviewDeploy('app-uuid', 'token', 12, async () => Response.json({
 		deployments: [{ resource_uuid: 'app-uuid', ...response }],
 	}));
 
@@ -58,9 +58,9 @@ test('missing native preview is a no-op, while other non-queued responses fail',
 	await assert.rejects(deploy({ message: 'Permission denied.' }), /not queued/);
 });
 
-test('a frontend refresh deploys only the specified PR', async () => {
-	await requestPreviewDeploy('https://coolify.example.test', 'app-uuid', 'token', 12, async (url, options) => {
-		assert.equal(url.href, 'https://coolify.example.test/api/v1/deploy');
+test('a frontend refresh deploys only the specified PR to Coolify Cloud', async () => {
+	await requestPreviewDeploy('app-uuid', 'token', 12, async (url, options) => {
+		assert.equal(url, 'https://app.coolify.io/api/v1/deploy');
 		assert.equal(options.method, 'POST');
 		assert.deepEqual(JSON.parse(options.body), { uuid: 'app-uuid', pull_request_id: 12, force: true });
 
@@ -69,5 +69,5 @@ test('a frontend refresh deploys only the specified PR', async () => {
 });
 
 test('a deploy requires a positive Directus PR number', async () => {
-	await assert.rejects(requestPreviewDeploy('https://coolify.example.test', 'app-uuid', 'token', 0, () => assert.fail('deploy called')), /PR number/);
+	await assert.rejects(requestPreviewDeploy('app-uuid', 'token', 0, () => assert.fail('deploy called')), /PR number/);
 });

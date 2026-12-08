@@ -14,6 +14,7 @@ declare global {
 		'gp_orgs': DirectusOrg[];
 		'gp_org_members': DirectusMembership[];
 
+		'directus_notifications': { account_id: string | null }[];
 		'directus_users': DirectusUser;
 		'city-autocomplete': City[];
 	};
@@ -287,16 +288,11 @@ declare global {
 	} | null;
 
 	type DirectusNotification = {
-		id: string;
-		timestamp: string;
-		status: 'inbox' | 'archived';
-		recipient: string;
-		account_id: string | null;
-		sender: string | null;
+		id: number;
+		timestamp: string | null;
+		status: string | null;
 		subject: string;
-		message: string;
-		collection: string;
-		item: string;
+		message: string | null;
 	};
 
 	type Metadata = {

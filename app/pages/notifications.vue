@@ -89,11 +89,11 @@
 	const itemsPerPage = ref(config.public.itemsPerTablePage);
 	const { page, first, pageLinkSize, template } = usePagination({ itemsPerPage });
 	const { getNotificationsFilter, inboxNotificationIds, markNotificationsAsRead, markAllNotificationsAsRead } = useNotifications();
-	const notificationBus = useEventBus<string[]>('notification-updated');
+	const notificationBus = useEventBus<number[]>('notification-updated');
 
 	const { data: notifications, status: notificationsStatus, error: notificationError } = await useLazyAsyncData(
 		'directus_notifications_page',
-		() => $directus.request<DirectusNotification[]>(readNotifications({
+		() => $directus.request(readNotifications({
 			format: 'html',
 			limit: itemsPerPage.value,
 			offset: first.value,

@@ -28,6 +28,7 @@
 
 <script setup lang="ts">
 	import { useAppearance } from '~/store/appearance';
+
 	const appearance = useAppearance();
 
 	useHead({

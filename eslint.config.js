@@ -1,9 +1,14 @@
+import { fixupConfigRules } from '@eslint/compat';
 import typescript from '@martin-kolarik/eslint-config/typescript.js';
 import { createConfigForNuxt } from '@nuxt/eslint-config';
 import tailwindcss from 'eslint-plugin-tailwindcss';
 
 export default createConfigForNuxt().prepend(
-	tailwindcss.configs['flat/recommended'],
+	// The Tailwind 3 compatibility shim requires JavaScript SourceCode methods.
+	fixupConfigRules(tailwindcss.configs['flat/recommended']).map(config => ({
+		...config,
+		files: [ '**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx,vue}' ],
+	})),
 	typescript.forFiles([ '**/*.ts', '**/*.vue' ]),
 ).append(
 	{
@@ -15,6 +20,11 @@ export default createConfigForNuxt().prepend(
 		],
 	},
 	{
+		settings: {
+			tailwindcss: {
+				cssFiles: [ 'app/assets/css/**/*.css' ],
+			},
+		},
 		rules: {
 			'import/order': [ 'error', {
 				distinctGroup: false,

@@ -175,6 +175,7 @@
 	import { useAuth } from '~/store/auth';
 	import { useMetadata } from '~/store/metadata';
 	import { formatNumber } from '~/utils/format-number';
+
 	const { $directus } = useNuxtApp();
 
 	const auth = useAuth();

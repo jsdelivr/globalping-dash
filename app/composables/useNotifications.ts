@@ -2,11 +2,11 @@ import { readNotifications, updateNotifications } from '@directus/sdk';
 import { useAccount } from '~/store/account';
 import { useAuth } from '~/store/auth';
 
-const inboxNotificationIds = useState<string[]>('inboxNotifIds', () => []);
+const inboxNotificationIds = useState<number[]>('inboxNotifIds', () => []);
 
 const headerNotifications = useState<DirectusNotification[]>('notifications', () => []);
 
-const notificationBus = useEventBus<string[]>('notification-updated');
+const notificationBus = useEventBus<number[]>('notification-updated');
 notificationBus.on((idsToArchive) => {
 	headerNotifications.value.forEach((notification) => {
 		if (idsToArchive.includes(notification.id)) {
@@ -19,7 +19,7 @@ export const useNotifications = () => {
 	const { $directus } = useNuxtApp();
 	const auth = useAuth();
 	const account = useAccount();
-	const notificationBus = useEventBus<string[]>('notification-updated');
+	const notificationBus = useEventBus<number[]>('notification-updated');
 
 	const getNotificationsFilter = () => auth.adminMode ? {} : {
 		recipient: { _eq: auth.user.id },
@@ -28,7 +28,7 @@ export const useNotifications = () => {
 
 	const updateInboxNotificationIds = async () => {
 		try {
-			const notifications = await $directus.request<{ id: string }[]>(readNotifications({
+			const notifications = await $directus.request(readNotifications({
 				filter: {
 					...getNotificationsFilter(),
 					status: { _eq: 'inbox' },
@@ -50,13 +50,13 @@ export const useNotifications = () => {
 				limit: 5,
 				filter: getNotificationsFilter(),
 				sort: [ '-timestamp' ],
-			})) as DirectusNotification[];
+			}));
 		} catch (error) {
 			console.error('Error fetching notifications:', error);
 		}
 	};
 
-	const markNotificationsAsRead = async (notificationIds: string[]) => {
+	const markNotificationsAsRead = async (notificationIds: number[]) => {
 		if (notificationIds.length === 0) {
 			return;
 		}

@@ -37,10 +37,6 @@ export default defineNuxtConfig({
 		},
 		devtools: { enabled: true },
 		ignore: [ 'node_modules' ],
-		// https://github.com/nuxt/nuxt/issues/34957#issuecomment-4388270459
-		experimental: {
-			viteEnvironmentApi: true,
-		},
 	},
 	app: {
 		head: {
@@ -63,7 +59,7 @@ export default defineNuxtConfig({
 	devtools: { enabled: false },
 	devServer: { port: 13010 },
 	modules: [
-		'@nuxtjs/google-fonts',
+		'@nuxt/fonts',
 		'@nuxtjs/tailwindcss',
 		'@primevue/nuxt-module',
 		'@pinia/nuxt',
@@ -95,13 +91,11 @@ export default defineNuxtConfig({
 		},
 		importPT: { as: 'Aura', from: '~/presets/aura' },
 	},
-	googleFonts: {
-		subsets: [
-			'latin',
-		],
-		families: {
-			Inter: [ 400, 700 ],
+	fonts: {
+		defaults: {
+			subsets: [ 'latin' ],
 		},
+		families: [{ name: 'Inter', provider: 'google', weights: [ 400, 700 ], styles: [ 'normal' ] }],
 	},
 	tailwindcss: {
 		cssPath: '~/assets/css/tailwind.css',

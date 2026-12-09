@@ -6,6 +6,13 @@
 	],
 	"ignoreFiles": [],
 	"plugins": [],
+	"languageOptions": {
+		"syntax": {
+			"atRules": {
+				"apply": { "prelude": "<declaration-value>" }
+			}
+		}
+	},
 	"rules": {},
 	"overrides": [
 		{

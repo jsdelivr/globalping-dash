@@ -3,11 +3,12 @@
 		<Select
 			v-model="selectedOption"
 			:options="filteredOptions"
-			class="group flex cursor-pointer rounded-xl border bg-surface-200 p-0 font-bold text-surface-900 ease-out hover:bg-surface-300 dark:bg-dark-700 dark:text-white dark:hover:bg-dark-600"
+			class="group flex cursor-pointer rounded-xl border p-0 font-bold ease-out dark:bg-dark-700 dark:text-white dark:hover:bg-dark-600"
+			:class="subtle ? 'bg-surface-100 text-dark-800 hover:bg-surface-200' : 'bg-surface-200 text-surface-900 hover:bg-surface-300'"
 			:pt="{
 				label: { class: '!p-1' },
 				listContainer: { tabindex: -1 },
-				dropdown: { class: '!pr-2 !w-10' },
+				dropdown: { class: ['!pr-2 !w-10', { 'text-bluegray-500 dark:text-bluegray-300': subtle }] },
 			}"
 			:pt-options="{ mergeProps: true }"
 			option-label="label"
@@ -18,7 +19,11 @@
 		>
 			<template #value="slotProps">
 				<div class="flex min-h-7 items-center gap-4">
-					<span class="contents items-center gap-1 rounded-lg border bg-white px-2 py-1 text-sm duration-200 md:flex dark:bg-dark-500 dark:group-hover:bg-dark-400">
+					<span
+						class="contents items-center rounded-lg border bg-white px-2 py-1 text-sm md:flex"
+						:class="subtle
+							? 'gap-1.5 border-surface-300 font-semibold text-bluegray-600 dark:border-dark-600 dark:bg-dark-800 dark:text-bluegray-200'
+							: 'gap-1 duration-200 dark:bg-dark-500 dark:group-hover:bg-dark-400'">
 						<i class="pi pi-calendar max-md:pl-3"/>
 						<span class="max-md:hidden">{{ triggerLabel }}</span>
 					</span>
@@ -66,8 +71,10 @@
 		triggerLabel: string;
 		accessibilityLabel: string;
 		searchable?: boolean;
+		subtle?: boolean;
 	}>(), {
 		searchable: false,
+		subtle: false,
 	});
 
 	const selectedOption = defineModel<PeriodPickerOption<T>>({ required: true });

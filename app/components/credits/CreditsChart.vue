@@ -244,6 +244,7 @@
 				display: false,
 			},
 			tooltip: {
+				animations: { size: { properties: [ 'width', 'height' ], duration: 0 } },
 				callbacks: {
 					title: () => null,
 					label: () => null,
@@ -262,7 +263,8 @@
 					weight: 400,
 					size: 13,
 				},
-				padding: 10,
+				bodySpacing: 4,
+				padding: 12,
 				backgroundColor: bluegray700,
 			},
 		},

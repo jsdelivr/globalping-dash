@@ -52,16 +52,6 @@
 									root: { class: 'h-9 text-sm' },
 									label: { class: '!flex min-w-0 flex-1 items-center !py-0 !pl-3 !pr-0 !text-sm !leading-5' },
 									dropdown: { class: 'h-full !w-9' },
-									overlay: { class: '!rounded-md !shadow-md' },
-									list: { class: '!p-1' },
-									option: ({ context }) => ({
-										class: [
-											'!gap-3 !rounded-md !px-2',
-											context.focused && !context.disabled ? '!bg-surface-100 dark:!bg-dark-600' : '!bg-transparent',
-											{ '!text-surface-600 dark:!text-white/70': !context.selected },
-										],
-									}),
-									optionLabel: { class: '!leading-normal' },
 								}"
 								:pt-options="{ mergeProps: true }"
 								aria-label="Test types"

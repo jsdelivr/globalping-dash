@@ -4,7 +4,7 @@
 			v-tooltip.top="'Copy'"
 			icon="pi pi-copy"
 			severity="secondary"
-			aria-label="Copy"
+			:aria-label="accessibilityLabel"
 			outlined
 			@click="copyCommand"
 		/>
@@ -24,6 +24,10 @@
 				Array as () => string[] | string[][],
 			],
 			required: true,
+		},
+		accessibilityLabel: {
+			type: String,
+			default: 'Copy',
 		},
 	});
 

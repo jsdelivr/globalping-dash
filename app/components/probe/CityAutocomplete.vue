@@ -2,6 +2,7 @@
 	<div
 		ref="containerRef"
 		class="relative size-full"
+		tabindex="-1"
 		@focusin="isFocused = true"
 		@focusout="handleFocusOut">
 		<AutoComplete

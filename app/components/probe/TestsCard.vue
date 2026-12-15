@@ -73,6 +73,7 @@
 
 <script setup lang="ts">
 	import { useErrorToast } from '~/composables/useErrorToast';
+	import { useProbeDataUrl } from '~/composables/useProbeDataUrl';
 	import { useProbeTestStatsFilters } from '~/composables/useProbeTestStatsFilters';
 	import { useAppearance } from '~/store/appearance';
 	import { formatNumber } from '~/utils/format-number';
@@ -94,7 +95,7 @@
 		probeId: string;
 	}>();
 
-	const config = useRuntimeConfig();
+	const probeDataUrl = useProbeDataUrl();
 	const appearance = useAppearance();
 
 	const { period, periodOptions, setPeriod, types, typeOptions, setTypes } = useProbeTestStatsFilters();
@@ -109,7 +110,7 @@
 	const { data: points, error, status, refresh } = await useLazyAsyncData(`probe-test-stats-${props.probeId}`, async (_nuxtApp, { signal }) => {
 		const range = getProbeTestStatsRange(period.value, Date.now());
 
-		const { stats } = await $fetch<{ stats: ProbeTestStatsBucket[] }>(`${config.public.gpApiUrl}/v1/probes/${props.probeId}/stats`, {
+		const { stats } = await $fetch<{ stats: ProbeTestStatsBucket[] }>(`${probeDataUrl}/${props.probeId}/stats`, {
 			query: { period: toProbeTestStatsApiPeriod(period.value) },
 			credentials: 'include',
 			signal,

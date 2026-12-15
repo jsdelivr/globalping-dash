@@ -1,5 +1,6 @@
 import { createEventHook } from '@vueuse/core';
 import debounce from 'lodash/debounce';
+import { useProbeDataUrl } from '~/composables/useProbeDataUrl';
 
 export const SEARCH_MAX_LENGTH = 128;
 export const SCOPE_MAX_LENGTH = 64;
@@ -78,7 +79,7 @@ const getFilterFromQuery = (search: unknown, scopes: unknown): ProbeLogFilter =>
 });
 
 export const useProbeLogFilters = () => {
-	const config = useRuntimeConfig();
+	const probeDataUrl = useProbeDataUrl();
 	const route = useRoute();
 	const initialFilter = getFilterFromQuery(route.query[SEARCH_QUERY_KEY], route.query[SCOPES_QUERY_KEY]);
 	const filtersApplied = createEventHook<boolean>();
@@ -91,7 +92,7 @@ export const useProbeLogFilters = () => {
 
 	const pendingQueryUpdates = new Set<string>();
 
-	const { data: scopeResponse } = useFetch<string[]>(`${config.public.gpApiUrl}/v1/probes/log-scopes`, {
+	const { data: scopeResponse } = useFetch<string[]>(`${probeDataUrl}/log-scopes`, {
 		server: false,
 	});
 

@@ -1,6 +1,10 @@
 import { formatUtcDate } from '~/utils/date-formatters';
 
 const DAY = 24 * 60 * 60 * 1000;
+const WEEK = 7 * DAY;
+
+// the API collects probe test stats since November 2026, so earlier periods would always be empty
+export const FIRST_STATS_MONTH = Date.UTC(2026, 10, 1);
 
 export const PROBE_TEST_TYPES = [ 'ping', 'traceroute', 'dns', 'mtr', 'http' ] as const;
 export const PROBE_TEST_OUTCOMES = [ 'finished', 'failedTarget', 'failedResolver', 'failedInternal', 'timedOut' ] as const;
@@ -24,7 +28,7 @@ export type ProbeTestStatsPoint = {
 type ProbeTestStatsRange = {
 	from: number;
 	to: number;
-	groupBy: 'day' | 'month';
+	groupBy: 'day' | 'week';
 };
 
 type ProbeTestSeriesStyle = {
@@ -56,6 +60,7 @@ const ROLLING_API_PERIODS: Partial<Record<ProbeTestStatsPeriod, string>> = {
 export const toProbeTestStatsApiPeriod = (period: ProbeTestStatsPeriod) => ROLLING_API_PERIODS[period] ?? period;
 
 // Mirrors the day-aligned ranges the API resolves for the same periods; the current day is not included.
+// Past year starts no earlier than the stats collection and keeps only whole weeks, so no week looks like a drop.
 export const getProbeTestStatsRange = (period: ProbeTestStatsPeriod, now: number): ProbeTestStatsRange => {
 	const today = Math.floor(now / DAY) * DAY;
 
@@ -64,7 +69,9 @@ export const getProbeTestStatsRange = (period: ProbeTestStatsPeriod, now: number
 	}
 
 	if (period === 'past-year') {
-		return { from: today - 365 * DAY, to: today, groupBy: 'month' };
+		const from = Math.max(today - 365 * DAY, FIRST_STATS_MONTH);
+
+		return { from: today - Math.floor((today - from) / WEEK) * WEEK, to: today, groupBy: 'week' };
 	}
 
 	const [ year, month ] = period.split('-').map(Number) as [ number, number ];
@@ -77,24 +84,37 @@ const createEmptyCounts = () => Object.fromEntries(PROBE_TEST_TYPES.map(type => 
 	Object.fromEntries(PROBE_TEST_OUTCOMES.map(outcome => [ outcome, 0 ])),
 ])) as ProbeTestCounts;
 
+const toDayKey = (time: number) => new Date(time).toISOString().slice(0, 'YYYY-MM-DD'.length);
+
+// "Dec 7 – 13", or "Nov 30 – Dec 6" when the week spans two months
+const formatWeek = (start: number) => {
+	const first = new Date(start);
+	const last = new Date(start + WEEK - DAY);
+	const end = first.getUTCMonth() === last.getUTCMonth() ? String(last.getUTCDate()) : formatUtcDate(last, 'short');
+
+	return `${formatUtcDate(first, 'short')} – ${end}`;
+};
+
 export const groupProbeTestStats = (buckets: ProbeTestStatsBucket[], { from, to, groupBy }: ProbeTestStatsRange): ProbeTestStatsPoint[] => {
-	const keyLength = groupBy === 'day' ? 'YYYY-MM-DD'.length : 'YYYY-MM'.length;
-	const points = new Map<string, ProbeTestStatsPoint>();
+	const step = groupBy === 'day' ? DAY : WEEK;
+	const points: ProbeTestStatsPoint[] = [];
+	const pointsByDay = new Map<string, ProbeTestStatsPoint>();
 
-	for (let time = from; time < to; time += DAY) {
-		const date = new Date(time);
-		const key = date.toISOString().slice(0, keyLength);
+	for (let start = from; start < to; start += step) {
+		const point = {
+			label: groupBy === 'day' ? formatUtcDate(new Date(start), 'short') : formatWeek(start),
+			tests: createEmptyCounts(),
+		};
 
-		if (!points.has(key)) {
-			points.set(key, {
-				label: formatUtcDate(date, groupBy === 'day' ? 'short' : 'year-month'),
-				tests: createEmptyCounts(),
-			});
+		points.push(point);
+
+		for (let time = start; time < start + step; time += DAY) {
+			pointsByDay.set(toDayKey(time), point);
 		}
 	}
 
 	for (const bucket of buckets) {
-		const point = points.get(bucket.timestamp.slice(0, keyLength));
+		const point = pointsByDay.get(bucket.timestamp.slice(0, 'YYYY-MM-DD'.length));
 
 		if (!point) {
 			continue;
@@ -110,5 +130,5 @@ export const groupProbeTestStats = (buckets: ProbeTestStatsBucket[], { from, to,
 		}
 	}
 
-	return [ ...points.values() ];
+	return points;
 };

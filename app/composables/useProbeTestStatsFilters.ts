@@ -1,5 +1,5 @@
 import { MONTH_NAMES } from '~/constants/months';
-import { PROBE_TEST_TYPE_SERIES, PROBE_TEST_TYPES, type ProbeTestStatsPeriod, type ProbeTestType } from '~/utils/probe-test-stats';
+import { FIRST_STATS_MONTH, PROBE_TEST_TYPE_SERIES, PROBE_TEST_TYPES, type ProbeTestStatsPeriod, type ProbeTestType } from '~/utils/probe-test-stats';
 
 type PeriodOption = {
 	label: string;
@@ -9,8 +9,6 @@ type PeriodOption = {
 
 const DEFAULT_PERIOD = 'past-month';
 const CALENDAR_MONTHS = 12;
-// the API collects probe test stats since November 2026, so earlier months would always be empty
-const FIRST_STATS_MONTH = Date.UTC(2026, 10, 1);
 
 const TYPE_OPTIONS = PROBE_TEST_TYPES.map(type => ({ label: PROBE_TEST_TYPE_SERIES[type].label, value: type }));
 

@@ -123,7 +123,6 @@
 		pointHoverRadius: 4,
 		pointHoverBackgroundColor: getHoverColor(color),
 		pointHoverBorderColor: cardBackground.value,
-		cubicInterpolationMode: 'monotone' as const,
 	});
 
 	const chartData = computed(() => ({

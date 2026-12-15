@@ -14,13 +14,15 @@
 			/>
 		</div>
 
-		<AsyncBlock class="flex min-h-[61.5rem] flex-col p-6 sm:min-h-[48.25rem]" :status="blockStatus">
+		<AsyncBlock class="flex min-h-[969px] flex-col p-6 sm:min-h-[809px]" :status="blockStatus">
 			<div v-if="!totalTests" class="flex flex-1 items-center justify-center text-sm text-bluegray-500 dark:text-bluegray-300">
 				No tests in this period
 			</div>
 
-			<div v-else class="flex flex-col gap-10">
+			<!-- a full-width line, like the one under the card header, separates the charts -->
+			<div v-else class="-mx-6 flex flex-col divide-y divide-surface-300 dark:divide-dark-600">
 				<ProbeTestsChart
+					class="px-6 pb-6"
 					title="By type"
 					:summary="formatTests(totalTests)"
 					:labels="labels"
@@ -29,16 +31,16 @@
 				/>
 
 				<ProbeTestsChart
+					class="px-6 pt-6"
 					title="By outcome"
 					:summary="outcomeSummary"
 					:labels="labels"
 					:series="outcomeSeries"
 					:axis-width="axisWidth"
 					empty-text="No tests of the selected types in this period"
-					show-share
 				>
 					<template #actions>
-						<div class="flex items-center gap-3 text-sm">
+						<div class="flex items-center gap-2 text-sm">
 							Type:
 							<MultiSelect
 								:model-value="types"
@@ -47,7 +49,7 @@
 								option-value="value"
 								:option-disabled="isTypeOptionDisabled"
 								:show-toggle-all="false"
-								class="w-32 md:w-56"
+								class="w-40"
 								:pt="{
 									root: { class: 'h-9 text-sm' },
 									label: { class: '!flex min-w-0 flex-1 items-center !py-0 !pl-3 !pr-0 !text-sm !leading-5' },

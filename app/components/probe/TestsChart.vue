@@ -1,9 +1,9 @@
 <template>
 	<section ref="section" class="flex min-w-0 flex-col gap-4" :style="{ minHeight: heldHeight }">
-		<div class="flex min-h-8 flex-col gap-x-4 gap-y-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-			<h4 class="flex flex-col gap-x-2 text-bluegray-900 sm:flex-row sm:flex-wrap sm:items-baseline dark:text-bluegray-0">
+		<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+			<h4 class="flex flex-col text-sm text-bluegray-900 dark:text-bluegray-0">
 				<span class="font-bold">{{ title }}</span>
-				<span class="text-sm text-bluegray-500 dark:text-bluegray-300">{{ summary }}</span>
+				<span class="text-bluegray-500 dark:text-bluegray-300">{{ summary }}</span>
 			</h4>
 
 			<slot name="actions"/>
@@ -24,14 +24,43 @@
 					:canvas-props="{ role: 'img', 'aria-label': `Tests ${title.toLowerCase()}` }"
 					class="size-full"
 				/>
+
+				<div
+					v-if="tooltip"
+					ref="tooltipElement"
+					class="pointer-events-none absolute top-0 z-10 grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-1.5 whitespace-nowrap rounded-lg p-3 text-xs text-white shadow-lg sm:min-w-72"
+					:class="{ 'transition-[left] duration-[400ms] ease-[cubic-bezier(0.25,1,0.5,1)]': tooltip.moving }"
+					:style="{ left: `${tooltip.left}px`, backgroundColor: bluegray700 }"
+					aria-hidden="true"
+				>
+					<span class="col-span-full mb-0.5 font-semibold">{{ tooltip.title }}</span>
+
+					<template v-for="row in tooltip.rows" :key="row.label">
+						<span class="size-2.5 rounded-sm" :style="{ backgroundColor: row.color }"/>
+						<span>{{ row.label }}</span>
+						<span class="text-right font-semibold tabular-nums">{{ formatNumber(row.value) }}</span>
+						<span class="pl-0.5 text-right tabular-nums text-bluegray-100">{{ tooltip.total ? formatShare(row.value, tooltip.total) : '' }}</span>
+					</template>
+
+					<span class="col-span-full h-px bg-bluegray-500"/>
+
+					<span class="col-span-2 font-semibold">Total</span>
+					<span class="text-right font-semibold tabular-nums">{{ formatNumber(tooltip.total) }}</span>
+				</div>
 			</div>
 
-			<ul class="flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
-				<li v-for="item in legend" :key="item.label" class="flex items-center gap-1.5 whitespace-nowrap">
+			<!-- a wide chart puts two legend items in each row -->
+			<ul class="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-2 text-sm sm:grid-cols-[repeat(2,auto_minmax(0,1fr)_auto_auto)]">
+				<li
+					v-for="(item, index) in legend"
+					:key="item.label"
+					class="col-span-4 grid grid-cols-subgrid items-center"
+					:class="{ 'sm:pl-5': index % 2 }"
+				>
 					<span class="size-2.5 shrink-0 rounded-sm" :style="{ backgroundColor: item.color }" aria-hidden="true"/>
-					<span class="text-bluegray-500 dark:text-bluegray-300">{{ item.label }}</span>
-					<span class="font-bold tabular-nums text-bluegray-900 dark:text-bluegray-0">{{ formatNumber(item.total) }}</span>
-					<span v-if="showShare" class="text-xs tabular-nums text-bluegray-500 dark:text-bluegray-300">{{ formatShare(item.total, total) }}</span>
+					<span class="truncate text-bluegray-500 dark:text-bluegray-300">{{ item.label }}</span>
+					<span class="text-right font-bold tabular-nums text-bluegray-900 dark:text-bluegray-0">{{ formatNumber(item.total) }}</span>
+					<span class="text-right text-xs tabular-nums text-bluegray-500 dark:text-bluegray-300">{{ formatShare(item.total, total) }}</span>
 				</li>
 			</ul>
 		</template>
@@ -39,11 +68,12 @@
 </template>
 
 <script setup lang="ts">
-	import type { CartesianScaleOptions, Chart as ChartJs, ChartConfiguration, FontSpec, Plugin, Scale } from 'chart.js';
-	import { toFont } from 'chart.js/helpers';
+	import type { CartesianScaleOptions, Chart as ChartJs, ChartConfiguration, FontSpec, Plugin, Scale, TooltipModel } from 'chart.js';
+	import { getHoverColor, toFont } from 'chart.js/helpers';
 	import isEqual from 'lodash/isEqual';
 	import Chart from 'primevue/chart';
 	import { useAppearance } from '~/store/appearance';
+	import { createHoverLinePlugin } from '~/utils/chart-hover-line';
 	import { formatNumber } from '~/utils/format-number';
 	import { formatShare } from '~/utils/format-share';
 	import { roundedBarStacks } from '~/utils/rounded-bar-stacks';
@@ -54,7 +84,6 @@
 		labels: string[];
 		series: { label: string; color: string; data: number[] }[];
 		emptyText?: string;
-		showShare?: boolean;
 		axisWidth?: number;
 	}>();
 
@@ -76,6 +105,7 @@
 	const seriesTotals = computed(() => props.series.map(({ label, color, data }) => ({
 		label,
 		color,
+		data,
 		total: data.reduce((sum, value) => sum + value, 0),
 	})));
 
@@ -86,22 +116,14 @@
 
 	const cardBackground = computed(() => appearance.theme === 'dark' ? dark800 : '#ffffff');
 
-	const tint = (color: string) => {
-		const weight = appearance.theme === 'dark' ? 0.5 : 0.55;
-		const channel = (hex: string, offset: number) => Number.parseInt(hex.slice(offset, offset + 2), 16);
-		const mix = (offset: number) => Math.round(channel(color, offset) * weight + channel(cardBackground.value, offset) * (1 - weight));
-
-		return `rgb(${mix(1)}, ${mix(3)}, ${mix(5)})`;
-	};
-
 	const areaStyle = (color: string, seriesIndex: number) => ({
 		fill: seriesIndex === 0 ? 'origin' : '-1',
-		backgroundColor: tint(color),
-		borderColor: color,
-		borderWidth: appearance.theme === 'dark' ? 2 : 1.5,
+		// bands without outlines read as layers of one total, not as separate lines
+		backgroundColor: `${color}a6`,
+		borderWidth: 0,
 		pointRadius: 0,
-		pointHoverRadius: 3,
-		pointHoverBackgroundColor: color,
+		pointHoverRadius: 4,
+		pointHoverBackgroundColor: getHoverColor(color),
 		pointHoverBorderColor: cardBackground.value,
 		cubicInterpolationMode: 'monotone' as const,
 	});
@@ -123,25 +145,10 @@
 		})),
 	}));
 
-	const crosshair: Plugin<'line'> = {
-		id: 'crosshair',
-		afterDatasetsDraw: ({ ctx, chartArea, tooltip }) => {
-			const active = tooltip?.getActiveElements()[0];
-
-			if (!active) {
-				return;
-			}
-
-			ctx.save();
-			ctx.strokeStyle = bluegray400;
-			ctx.lineWidth = 1;
-			ctx.beginPath();
-			ctx.moveTo(active.element.x, chartArea.top);
-			ctx.lineTo(active.element.x, chartArea.bottom);
-			ctx.stroke();
-			ctx.restore();
-		},
-	};
+	const hoverLine = createHoverLinePlugin(() => ({
+		color: appearance.theme === 'dark' ? 'rgba(255, 255, 255, 0.4)' : 'rgba(0, 0, 0, 0.4)',
+		width: 1,
+	}));
 
 	// Chart.js's auto-skip can drop the last point's label, so the area chart picks its ticks itself.
 	const keepEdgeTicks = (axis: Scale<CartesianScaleOptions>) => {
@@ -164,6 +171,48 @@
 	const chartLayout = (chart: ChartJs) => ({ labels: chart.data.labels, type: (chart.config as ChartConfiguration).type });
 	const growDuration = ({ chart }: { chart: ChartJs }) => isEqual(grownChart, chartLayout(chart)) ? 0 : 400;
 
+	const TOOLTIP_OFFSET = 12;
+
+	const tooltip = ref<{
+		title: string;
+		rows: { label: string; color: string; value: number }[];
+		total: number;
+		left: number;
+		moving: boolean;
+	}>();
+
+	const tooltipElement = useTemplateRef<HTMLElement>('tooltipElement');
+
+	// The tooltip is HTML, so its numbers can align right; it sits beside the hovered point and flips to the side with room.
+	const renderTooltip = async ({ chart, tooltip: model }: { chart: ChartJs; tooltip: TooltipModel<'line' | 'bar'> }) => {
+		const dataIndex = model.dataPoints[0]?.dataIndex;
+
+		if (!model.opacity || dataIndex === undefined) {
+			tooltip.value = undefined;
+			return;
+		}
+
+		tooltip.value = {
+			title: props.labels[dataIndex]!,
+			// every series in the legend gets a row, zeros included, so the tooltip keeps its size from point to point
+			rows: legend.value.map(({ label, color, data }) => ({ label, color, value: data[dataIndex]! })),
+			total: pointTotals.value[dataIndex]!,
+			left: tooltip.value?.left ?? 0,
+			// an open tooltip glides to the next point; a new one appears in place
+			moving: Boolean(tooltip.value) && !reducedMotion,
+		};
+
+		await nextTick();
+
+		const width = tooltipElement.value?.offsetWidth ?? 0;
+		const fitsRight = model.caretX + TOOLTIP_OFFSET + width <= chart.width;
+		const left = fitsRight ? model.caretX + TOOLTIP_OFFSET : model.caretX - TOOLTIP_OFFSET - width;
+
+		if (tooltip.value) {
+			tooltip.value.left = Math.max(0, left);
+		}
+	};
+
 	const chartOptions = computed(() => ({
 		animation: reducedMotion ? false : {
 			duration: growDuration,
@@ -177,33 +226,8 @@
 		plugins: {
 			legend: { display: false },
 			tooltip: {
-				animations: { size: { properties: [ 'width', 'height' ], duration: 0 } },
-				filter: (context: { parsed: { y: number }; dataIndex: number; datasetIndex: number }) => pointTotals.value[context.dataIndex] ? context.parsed.y > 0 : context.datasetIndex === 0,
-				itemSort: (a: { datasetIndex: number }, b: { datasetIndex: number }) => b.datasetIndex - a.datasetIndex,
-				callbacks: {
-					label: (context: { dataset: { label: string }; parsed: { y: number } }) => context.parsed.y ? ` ${context.dataset.label}: ${formatNumber(context.parsed.y)}` : '',
-					labelColor: (context: { datasetIndex: number }) => {
-						const color = props.series[context.datasetIndex]!.color;
-
-						return { borderColor: 'transparent', backgroundColor: color, borderRadius: 2 };
-					},
-					footer: (contexts: Array<{ dataIndex: number }>) => {
-						const pointTotal = pointTotals.value[contexts[0]?.dataIndex ?? 0];
-
-						return pointTotal ? `Total: ${formatNumber(pointTotal)}` : 'No tests';
-					},
-				},
-				titleFont: { weight: 600, size: 13 },
-				bodyFont: { weight: 400, size: 13 },
-				footerFont: { weight: 600, size: 13 },
-				footerMarginTop: 8,
-				boxWidth: 10,
-				boxHeight: 10,
-				boxPadding: 6,
-				bodySpacing: 4,
-				padding: 12,
-				backgroundColor: bluegray700,
-				multiKeyBackground: bluegray700,
+				enabled: false,
+				external: renderTooltip,
 			},
 		},
 		scales: {
@@ -244,7 +268,15 @@
 		},
 	}));
 
-	const plugins = computed(() => area.value ? [ crosshair ] : [ roundedBarStacks(4) ]);
+	// a rebuilt or unmounted chart never reports its tooltip closing, e.g. after a tap on a touch screen
+	const clearTooltip: Plugin<'line'> = {
+		id: 'clearTooltip',
+		afterDestroy: () => {
+			tooltip.value = undefined;
+		},
+	};
+
+	const plugins = computed(() => area.value ? [ hoverLine, clearTooltip ] : [ roundedBarStacks(4), clearTooltip ]);
 
 	const section = useTemplateRef<HTMLElement>('section');
 	const chart = useTemplateRef<InstanceType<typeof Chart>>('chart');

@@ -18,7 +18,7 @@
 				<div class="relative h-52">
 					<Chart
 						ref="chart"
-						:type="chartType"
+						type="line"
 						:data="chartData"
 						:options="chartOptions"
 						:plugins="plugins"
@@ -70,7 +70,7 @@
 </template>
 
 <script setup lang="ts">
-	import type { CartesianScaleOptions, Chart as ChartJs, ChartConfiguration, FontSpec, Plugin, Scale, TooltipModel } from 'chart.js';
+	import type { CartesianScaleOptions, Chart as ChartJs, FontSpec, Plugin, Scale, TooltipModel } from 'chart.js';
 	import { getHoverColor, toFont } from 'chart.js/helpers';
 	import isEqual from 'lodash/isEqual';
 	import Chart from 'primevue/chart';
@@ -78,7 +78,6 @@
 	import { createHoverLinePlugin } from '~/utils/chart-hover-line';
 	import { formatNumber } from '~/utils/format-number';
 	import { formatShare } from '~/utils/format-share';
-	import { roundedBarStacks } from '~/utils/rounded-bar-stacks';
 
 	const props = defineProps<{
 		title: string;
@@ -101,9 +100,6 @@
 	const appearance = useAppearance();
 	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-	const area = useMediaQuery('(max-width: 767px)');
-	const chartType = computed(() => area.value ? 'line' as const : 'bar' as const);
-
 	const seriesTotals = computed(() => props.series.map(({ label, color, data }) => ({
 		label,
 		color,
@@ -121,7 +117,7 @@
 	const areaStyle = (color: string, seriesIndex: number) => ({
 		fill: seriesIndex === 0 ? 'origin' : '-1',
 		// bands without outlines read as layers of one total, not as separate lines
-		backgroundColor: `${color}a6`,
+		backgroundColor: `${color}b3`,
 		borderWidth: 0,
 		pointRadius: 0,
 		pointHoverRadius: 4,
@@ -130,20 +126,12 @@
 		cubicInterpolationMode: 'monotone' as const,
 	});
 
-	const barStyle = (color: string) => ({
-		backgroundColor: color,
-		hoverBackgroundColor: color,
-		barPercentage: 0.8,
-		categoryPercentage: 0.9,
-		maxBarThickness: 40,
-	});
-
 	const chartData = computed(() => ({
 		labels: props.labels,
 		datasets: props.series.map(({ label, color, data }, seriesIndex) => ({
 			label,
 			data,
-			...area.value ? areaStyle(color, seriesIndex) : barStyle(color),
+			...areaStyle(color, seriesIndex),
 		})),
 	}));
 
@@ -152,7 +140,7 @@
 		width: 1,
 	}));
 
-	// Chart.js's auto-skip can drop the last point's label, so the area chart picks its ticks itself.
+	// Chart.js's auto-skip can drop the last point's label, so the chart picks its ticks itself.
 	const keepEdgeTicks = (axis: Scale<CartesianScaleOptions>) => {
 		const { ctx, ticks, width } = axis;
 
@@ -168,10 +156,9 @@
 		axis.ticks = Array.from({ length: count }, (_, index) => ticks[Math.round(index * step)]!);
 	};
 
-	// PrimeVue's Chart rebuilds on every data or options change, so only new labels or a new chart type grow it in.
-	let grownChart: { labels: unknown; type: string } | undefined;
-	const chartLayout = (chart: ChartJs) => ({ labels: chart.data.labels, type: (chart.config as ChartConfiguration).type });
-	const growDuration = ({ chart }: { chart: ChartJs }) => isEqual(grownChart, chartLayout(chart)) ? 0 : 400;
+	// PrimeVue's Chart rebuilds on every data or options change, so only new labels grow it in.
+	let grownLabels: unknown;
+	const growDuration = ({ chart }: { chart: ChartJs }) => isEqual(grownLabels, chart.data.labels) ? 0 : 400;
 
 	const TOOLTIP_OFFSET = 12;
 
@@ -185,8 +172,8 @@
 
 	const tooltipElement = useTemplateRef<HTMLElement>('tooltipElement');
 
-	// The tooltip is HTML, so its numbers can align right; it sits beside the hovered point and flips to the side with room.
-	const renderTooltip = async ({ chart, tooltip: model }: { chart: ChartJs; tooltip: TooltipModel<'line' | 'bar'> }) => {
+	// The tooltip is HTML, so its numbers can align right; it sits beside the hover line and flips to the side with room.
+	const renderTooltip = async ({ chart, tooltip: model }: { chart: ChartJs; tooltip: TooltipModel<'line'> }) => {
 		const dataIndex = model.dataPoints[0]?.dataIndex;
 
 		if (!model.opacity || dataIndex === undefined) {
@@ -200,7 +187,7 @@
 			rows: legend.value.map(({ label, color, data }) => ({ label, color, value: data[dataIndex]! })),
 			total: pointTotals.value[dataIndex]!,
 			left: tooltip.value?.left ?? 0,
-			// an open tooltip glides to the next point; a new one appears in place
+			// an open tooltip glides to the next point along with the hover line; a new one appears in place
 			moving: Boolean(tooltip.value) && !reducedMotion,
 		};
 
@@ -220,7 +207,7 @@
 			duration: growDuration,
 			easing: 'easeOutQuart' as const,
 			onComplete (this: ChartJs) {
-				grownChart = chartLayout(this);
+				grownLabels = this.data.labels;
 			},
 		},
 		maintainAspectRatio: false,
@@ -241,11 +228,10 @@
 					color: bluegray400,
 					font: { size: 10, weight: 400 },
 					maxRotation: 0,
-					align: area.value ? 'inner' as const : 'center' as const,
-					autoSkip: !area.value,
-					autoSkipPadding: 3,
+					align: 'inner' as const,
+					autoSkip: false,
 				},
-				afterBuildTicks: area.value ? keepEdgeTicks : undefined,
+				afterBuildTicks: keepEdgeTicks,
 			},
 			y: {
 				stacked: true,
@@ -278,7 +264,7 @@
 		},
 	};
 
-	const plugins = computed(() => area.value ? [ hoverLine, clearTooltip ] : [ roundedBarStacks(4), clearTooltip ]);
+	const plugins = [ hoverLine, clearTooltip ];
 
 	const body = useTemplateRef<HTMLElement>('body');
 	const chart = useTemplateRef<InstanceType<typeof Chart>>('chart');
@@ -289,8 +275,8 @@
 	const heldHeight = ref<string>();
 	const { width } = useElementSize(body);
 
-	watch([ () => props.labels, chartType, width, () => props.series ], ([ labels, type, newWidth ], [ previousLabels, previousType, previousWidth ]) => {
-		const sameLayout = labels === previousLabels && type === previousType && newWidth === previousWidth;
+	watch([ () => props.labels, width, () => props.series ], ([ labels, newWidth ], [ previousLabels, previousWidth ]) => {
+		const sameLayout = labels === previousLabels && newWidth === previousWidth;
 		heldHeight.value = sameLayout ? `${body.value!.offsetHeight}px` : undefined;
 	});
 </script>

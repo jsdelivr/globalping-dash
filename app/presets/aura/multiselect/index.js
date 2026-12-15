@@ -139,6 +139,8 @@ export default {
 	}),
 	pcOptionCheckbox: {
 		root: ({ global }) => ({ ...global, class: [ global.class, 'shrink-0' ] }),
+		// MultiSelect draws the check icon itself, so the checkbox preset's icon size doesn't reach it
+		icon: { class: 'w-2.5 h-2.5' },
 	},
 	optionLabel: {
 		class: 'min-w-0 truncate',

@@ -36,6 +36,7 @@
 <script setup lang="ts">
 	import Chart from 'primevue/chart';
 	import { useCreditsFilters } from '~/composables/useCreditsFilters';
+	import { createHoverLinePlugin } from '~/utils/chart-hover-line';
 	import { formatUtcDate } from '~/utils/date-formatters';
 	import { formatNumber } from '~/utils/format-number';
 
@@ -146,69 +147,7 @@
 		return data;
 	});
 
-	const hoverLinePlugin = {
-		id: 'hoverLine',
-		beforeDatasetsDraw (chart: any) {
-			const { ctx, tooltip, chartArea: { top, bottom } } = chart;
-
-			// find the hovered x position
-			let targetX = null;
-
-			if (tooltip && tooltip._active && tooltip._active.length) {
-				targetX = tooltip._active[0].element.x;
-			}
-
-			// persist hover line state
-			if (typeof chart._hoverLineX === 'undefined') {
-				chart._hoverLineX = null;
-				chart._hoverLineAnimating = false;
-			}
-
-			if (targetX === null) {
-				// nothing to draw
-				chart._hoverLineX = null;
-				chart._hoverLineAnimating = false;
-				return;
-			}
-
-			if (chart._hoverLineX === null) {
-				chart._hoverLineX = targetX;
-			}
-
-			// move hover line towards the hovered x position (animated)
-			const diff = targetX - chart._hoverLineX;
-
-			// only animate if the diff is large enough
-			if (Math.abs(diff) > 0.5) {
-				// 0.1 == 10% of the diff per frame
-				chart._hoverLineX += diff * 0.1;
-
-				if (!chart._hoverLineAnimating) {
-					chart._hoverLineAnimating = true;
-
-					requestAnimationFrame(() => {
-						chart._hoverLineAnimating = false;
-						chart.draw();
-					});
-				}
-			} else {
-				chart._hoverLineX = targetX;
-				chart._hoverLineAnimating = false;
-			}
-
-			// draw the line
-			ctx.save();
-			ctx.beginPath();
-			ctx.moveTo(chart._hoverLineX, top);
-			ctx.lineTo(chart._hoverLineX, bottom);
-
-			ctx.lineWidth = 1.5;
-			ctx.strokeStyle = dark ? bluegray400 : surface400;
-
-			ctx.stroke();
-			ctx.restore();
-		},
-	};
+	const hoverLinePlugin = createHoverLinePlugin(() => ({ color: dark ? bluegray400 : surface400, width: 1.5 }));
 
 	const chartData = computed(() => {
 		return {

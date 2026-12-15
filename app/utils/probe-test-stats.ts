@@ -37,19 +37,20 @@ type ProbeTestSeriesStyle = {
 };
 
 export const PROBE_TEST_TYPE_SERIES: Record<ProbeTestType, ProbeTestSeriesStyle> = {
-	ping: { label: 'Ping', color: { light: '#3b82f6', dark: '#60a5fa' } },
-	traceroute: { label: 'Traceroute', color: { light: '#8b5cf6', dark: '#a78bfa' } },
-	dns: { label: 'DNS', color: { light: '#06b6d4', dark: '#22d3ee' } },
-	mtr: { label: 'MTR', color: { light: '#84cc16', dark: '#a3e635' } },
-	http: { label: 'HTTP', color: { light: '#ec4899', dark: '#f472b6' } },
+	ping: { label: 'Ping', color: { light: '#2878f6', dark: '#2878f6' } },
+	traceroute: { label: 'Traceroute', color: { light: '#00c568', dark: '#00c568' } },
+	dns: { label: 'DNS', color: { light: '#ffca00', dark: '#ffca00' } },
+	mtr: { label: 'MTR', color: { light: '#853aff', dark: '#a875ff' } },
+	http: { label: 'HTTP', color: { light: '#ec3983', dark: '#ec3983' } },
 };
 
+// Failures run from yellow to red by severity; timed out is a slate that stays readable on the dark card.
 export const PROBE_TEST_OUTCOME_SERIES: Record<ProbeTestOutcome, ProbeTestSeriesStyle> = {
-	finished: { label: 'Finished', color: { light: '#6ee7b7', dark: '#10b981' } },
-	failedTarget: { label: 'Failed (target)', color: { light: '#fbbf24', dark: '#fcd34d' } },
-	failedResolver: { label: 'Failed (resolver)', color: { light: '#ea580c', dark: '#fb923c' } },
-	failedInternal: { label: 'Failed (internal)', color: { light: '#7f1d1d', dark: '#ef4444' } },
-	timedOut: { label: 'Timed out', color: { light: '#94a3b8', dark: '#94a3b8' } },
+	finished: { label: 'Finished', color: { light: '#39df81', dark: '#39df81' } },
+	failedTarget: { label: 'Failed (target)', color: { light: '#ffc400', dark: '#ffc400' } },
+	failedResolver: { label: 'Failed (resolver)', color: { light: '#ff6500', dark: '#ff6500' } },
+	failedInternal: { label: 'Failed (internal)', color: { light: '#f01835', dark: '#f01835' } },
+	timedOut: { label: 'Timed out', color: { light: '#505b6e', dark: '#818ea1' } },
 };
 
 const ROLLING_API_PERIODS: Partial<Record<ProbeTestStatsPeriod, string>> = {

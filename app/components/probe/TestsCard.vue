@@ -14,15 +14,15 @@
 			/>
 		</div>
 
-		<AsyncBlock class="flex min-h-[969px] flex-col p-6 sm:min-h-[809px]" :status="blockStatus">
+		<AsyncBlock class="flex min-h-[969px] flex-col p-6 sm:min-h-[809px] md:min-h-[460px] 2xl:min-h-[404px]" :status="blockStatus">
 			<div v-if="!totalTests" class="flex flex-1 items-center justify-center text-sm text-bluegray-500 dark:text-bluegray-300">
 				No tests in this period
 			</div>
 
-			<!-- a full-width line, like the one under the card header, separates the charts -->
-			<div v-else class="-mx-6 flex flex-col divide-y divide-surface-300 dark:divide-dark-600">
+			<!-- a full-bleed line separates the charts; side by side, they share their header row, so a wrapped header doesn't misalign the plots -->
+			<div v-else class="-mx-6 grid grid-cols-1 divide-y divide-surface-300 md:-my-6 md:grid-cols-2 md:divide-x md:divide-y-0 dark:divide-dark-600">
 				<ProbeTestsChart
-					class="px-6 pb-6"
+					class="px-6 pb-6 md:pt-6"
 					title="By type"
 					:summary="formatTests(totalTests)"
 					:labels="labels"
@@ -31,7 +31,7 @@
 				/>
 
 				<ProbeTestsChart
-					class="px-6 pt-6"
+					class="px-6 pt-6 md:pb-6"
 					title="By outcome"
 					:summary="outcomeSummary"
 					:labels="labels"
@@ -49,7 +49,7 @@
 								option-value="value"
 								:option-disabled="isTypeOptionDisabled"
 								:show-toggle-all="false"
-								class="w-40"
+								class="w-32 xl:w-40"
 								:pt="{
 									root: { class: 'h-9 text-sm' },
 									label: { class: '!flex min-w-0 flex-1 items-center !py-0 !pl-3 !pr-0 !text-sm !leading-5' },

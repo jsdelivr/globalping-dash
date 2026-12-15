@@ -40,7 +40,7 @@ export const PROBE_TEST_TYPE_SERIES: Record<ProbeTestType, ProbeTestSeriesStyle>
 	ping: { label: 'Ping', color: { light: '#2878f6', dark: '#2878f6' } },
 	traceroute: { label: 'Traceroute', color: { light: '#00c568', dark: '#00c568' } },
 	dns: { label: 'DNS', color: { light: '#ffca00', dark: '#ffca00' } },
-	mtr: { label: 'MTR', color: { light: '#853aff', dark: '#a875ff' } },
+	mtr: { label: 'MTR', color: { light: '#7a27f1', dark: '#9c68f1' } },
 	http: { label: 'HTTP', color: { light: '#ec3983', dark: '#ec3983' } },
 };
 

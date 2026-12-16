@@ -2,7 +2,7 @@
 	<div class="flex flex-col rounded-xl border border-surface-300 bg-white dark:border-dark-600 dark:bg-dark-800">
 		<div class="flex items-center justify-between gap-2 border-b border-surface-300 py-1.5 pl-6 pr-3 dark:border-dark-600">
 			<h3 class="font-bold text-dark-800 dark:text-bluegray-0">
-				Tests
+				Statistics
 			</h3>
 
 			<PeriodPicker

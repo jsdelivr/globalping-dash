@@ -108,7 +108,7 @@
 						:key="tab.value"
 						:value="tab.value"
 						tabindex="0"
-						class="!w-1/3 border-none !px-1 !py-2 !text-[14px] !font-bold sm:!w-auto sm:!px-6"
+						class="border-none !px-4 !py-2 !text-[14px] !font-bold sm:!px-6"
 						@click.capture="selectTab($event, tab.value)"
 						@keydown.capture="selectTabWithKeyboard($event, tab.value)"
 					>
@@ -129,6 +129,10 @@
 
 					<TabPanel class="flex min-h-0 flex-1 flex-col" value="logs" tabindex="-1">
 						<ProbeTabLogs :probe-id="probeDetails.id"/>
+					</TabPanel>
+
+					<TabPanel class="pb-6" value="tests" tabindex="-1">
+						<ProbeTestsCard :probe-id="probeDetails.id"/>
 					</TabPanel>
 
 					<TabPanel class="flex min-h-0 flex-1 flex-col" value="settings" tabindex="-1">
@@ -153,6 +157,7 @@
 
 <script setup lang="ts">
 	import { readItem, aggregate } from '@directus/sdk';
+	import type { ComponentPublicInstance } from 'vue';
 	import { useErrorToast } from '~/composables/useErrorToast';
 	import { PROBE_ACCOUNT_KEY, useProbeEditing } from '~/composables/useProbeEditing';
 	import { useQueryTabs } from '~/composables/useQueryTabs';
@@ -172,11 +177,12 @@
 	const updateProbeDialog = ref(false);
 	const showMoreIps = ref(false);
 	const windowSize = useWindowSize();
-	const tabListRef = useTemplateRef('tabListRef');
+	const tabListRef = useTemplateRef<ComponentPublicInstance>('tabListRef');
 	const probePageLink = ref('/probes');
 	const probeTabs = [
 		{ value: 'details', label: 'Details', svgIcon: 'radio' },
 		{ value: 'logs', label: 'Logs', icon: 'pi pi-file' },
+		{ value: 'tests', label: 'Tests', icon: 'pi pi-list' },
 		{ value: 'settings', label: 'Settings', icon: 'pi pi-cog' },
 	];
 	const { activeTab, setActiveTab, selectTab, selectTabWithKeyboard } = useQueryTabs(probeTabs.map(({ value }) => value), 'details');
@@ -241,6 +247,14 @@
 		// @ts-expect-error small hack to fix the tab underline on resize: https://github.com/primefaces/primevue/issues/6310
 		tabListRef.value?.updateInkBar();
 	}, { flush: 'post' });
+
+	// On a phone the tabs scroll sideways, so the active tab, e.g. one opened from a link, is scrolled into view.
+	const scrollActiveTabIntoView = () => {
+		tabListRef.value?.$el.querySelector('[data-p-active="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+	};
+
+	watch(activeTab, scrollActiveTabIntoView, { flush: 'post' });
+	onMounted(scrollActiveTabIntoView);
 
 	// HANDLE PRIMARY, ALT IPS
 	const limitIpsToShow = () => {

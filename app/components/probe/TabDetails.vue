@@ -66,8 +66,6 @@
 			</div>
 		</div>
 
-		<ProbeTestsCard :probe-id="probe.id"/>
-
 		<div class="flex flex-col gap-2 border-t py-4 sm:flex-row sm:items-center sm:justify-end">
 			<ProbeOwnerOnly v-if="probe.status !== 'offline'" v-slot="{ disabled }">
 				<Button

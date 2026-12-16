@@ -5,6 +5,7 @@ type PeriodOption = {
 	label: string;
 	value: ProbeTestStatsPeriod;
 	withSeparator?: boolean;
+	hint?: string;
 };
 
 const DEFAULT_PERIOD = 'past-month';
@@ -15,10 +16,13 @@ const TYPE_OPTIONS = PROBE_TEST_TYPES.map(type => ({ label: PROBE_TEST_TYPE_SERI
 export const useProbeTestStatsFilters = () => {
 	const route = useRoute();
 	const now = new Date();
+	const firstStatsMonth = new Date(FIRST_STATS_MONTH);
+	const yearAgo = Date.UTC(now.getUTCFullYear() - 1, now.getUTCMonth(), now.getUTCDate());
+	const pastYearHint = yearAgo < FIRST_STATS_MONTH ? `Test data are available since ${MONTH_NAMES[firstStatsMonth.getUTCMonth()]} ${firstStatsMonth.getUTCFullYear()}.` : undefined;
 
 	const periodOptions: PeriodOption[] = [
 		{ label: 'Past month', value: 'past-month' },
-		{ label: 'Past year', value: 'past-year', withSeparator: true },
+		{ label: 'Past year', value: 'past-year', withSeparator: true, hint: pastYearHint },
 	];
 
 	for (let i = 1; i <= CALENDAR_MONTHS; i++) {

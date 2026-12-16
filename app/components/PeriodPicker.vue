@@ -27,7 +27,15 @@
 						<i class="pi pi-calendar max-md:pl-3"/>
 						<span class="max-md:hidden">{{ triggerLabel }}</span>
 					</span>
-					<span class="flex-1 text-center">{{ slotProps.value.label }}</span>
+					<span class="flex flex-1 items-center justify-center gap-2">
+						{{ slotProps.value.label }}
+						<i
+							v-if="slotProps.value.hint"
+							v-tooltip.top="{ value: slotProps.value.hint, class: 'max-[420px]:max-w-56 max-[420px]:[&>[data-pc-section=text]]:leading-normal' }"
+							class="pi pi-info-circle -mx-2.5 px-2.5 text-sm font-normal text-bluegray-500 dark:text-bluegray-300"
+							:aria-label="slotProps.value.hint"
+						/>
+					</span>
 				</div>
 			</template>
 
@@ -64,6 +72,7 @@
 		label: string;
 		value: T;
 		withSeparator?: boolean;
+		hint?: string;
 	};
 
 	const props = withDefaults(defineProps<{

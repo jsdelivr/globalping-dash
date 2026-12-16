@@ -87,6 +87,7 @@ services:
       dockerfile: .preview.Dockerfile
       args:
         ROBOTS_DISALLOW_ALL: "1"
+        MOCK_PROBE_DATA: "1"
     depends_on:
       Directus:
         condition: service_healthy

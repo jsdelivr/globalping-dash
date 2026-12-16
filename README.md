@@ -15,7 +15,7 @@ You can run the project by following these steps:
     - Or login with email `user@example.com` and password `user` at directus service (http://localhost:18055 by default), then get back to http://localhost:13010 and refresh the page.
 6. Optionally, you can also run [globalping API](https://github.com/jsdelivr/globalping) and [globalping probe](https://github.com/jsdelivr/globalping-probe) to e.g. run full probe adoption flow.
 
-`pnpm dev` generates sample data for probe test charts and logs, including live updates. Set `GP_API_URL=http://localhost:3000` in `.env` and restart the dev server to use the local API for these requests. Probe restarts always use the real API.
+Seeded previews and `pnpm dev` generate sample data for probe test charts and logs, including live updates. Set `GP_API_URL=http://localhost:3000` in `.env` and restart the dev server to use the local API for these requests. Probe restarts always use the real API.
 
 Other notes:
 

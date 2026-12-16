@@ -12,3 +12,5 @@ dist/
 !.env*.example
 coverage/
 test/
+.preview-directus/
+.preview.Dockerfile

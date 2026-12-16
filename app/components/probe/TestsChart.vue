@@ -58,10 +58,20 @@
 						class="col-span-4 grid grid-cols-subgrid items-center"
 						:class="{ 'sm:pl-5 md:pl-0 2xl:pl-5': index % 2 }"
 					>
-						<span class="size-2.5 shrink-0 rounded-sm" :style="{ backgroundColor: item.color }" aria-hidden="true"/>
-						<span class="truncate text-bluegray-500 dark:text-bluegray-300">{{ item.label }}</span>
-						<span class="text-right font-bold tabular-nums text-bluegray-900 dark:text-bluegray-0">{{ formatNumber(item.total) }}</span>
-						<span class="text-right text-xs tabular-nums text-bluegray-500 dark:text-bluegray-300">{{ formatShare(item.total, total) }}</span>
+						<button
+							type="button"
+							class="col-span-4 -mx-2 -my-1 grid grid-cols-subgrid items-center rounded-md px-2 py-1 text-left transition-opacity hover:bg-surface-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary dark:hover:bg-dark-700"
+							:class="{ 'opacity-40': highlighted && highlighted !== item.label, 'bg-surface-100 dark:bg-dark-700': pinned === item.label }"
+							:aria-pressed="pinned === item.label"
+							@pointerenter="previewHighlight($event, item.label)"
+							@pointerleave="previewHighlight($event, undefined)"
+							@click="pinned = pinned === item.label ? undefined : item.label"
+						>
+							<span class="size-2.5 shrink-0 rounded-sm" :style="{ backgroundColor: item.color }" aria-hidden="true"/>
+							<span class="truncate text-bluegray-500 dark:text-bluegray-300">{{ item.label }}</span>
+							<span class="text-right font-bold tabular-nums text-bluegray-900 dark:text-bluegray-0">{{ formatNumber(item.total) }}</span>
+							<span class="text-right text-xs tabular-nums text-bluegray-500 dark:text-bluegray-300">{{ formatShare(item.total, total) }}</span>
+						</button>
 					</li>
 				</ul>
 			</template>
@@ -114,23 +124,43 @@
 
 	const cardBackground = computed(() => appearance.theme === 'dark' ? dark800 : '#ffffff');
 
-	const areaStyle = (color: string, seriesIndex: number) => ({
-		fill: seriesIndex === 0 ? 'origin' : '-1',
-		// bands without outlines read as layers of one total, not as separate lines
-		backgroundColor: `${color}b3`,
-		borderWidth: 0,
-		pointRadius: 0,
-		pointHoverRadius: 4,
-		pointHoverBackgroundColor: getHoverColor(color),
-		pointHoverBorderColor: cardBackground.value,
+	// A legend item highlights its band while the mouse is over it, and a click keeps it highlighted.
+	const previewed = ref<string>();
+	const pinned = ref<string>();
+
+	const highlighted = computed(() => {
+		const label = previewed.value ?? pinned.value;
+		return legend.value.some(item => item.label === label) ? label : undefined;
 	});
+
+	// a tap on a touch screen would leave its preview behind, so only a mouse previews
+	const previewHighlight = (event: PointerEvent, label: string | undefined) => {
+		if (event.pointerType === 'mouse') {
+			previewed.value = label;
+		}
+	};
+
+	const areaStyle = (color: string, seriesIndex: number, label: string) => {
+		const dimmed = highlighted.value !== undefined && highlighted.value !== label;
+
+		return {
+			fill: seriesIndex === 0 ? 'origin' : '-1',
+			// bands without outlines read as layers of one total, not as separate lines
+			backgroundColor: dimmed ? `${bluegray400.trim()}33` : `${color}b3`,
+			borderWidth: 0,
+			pointRadius: 0,
+			pointHoverRadius: dimmed ? 0 : 4,
+			pointHoverBackgroundColor: getHoverColor(color),
+			pointHoverBorderColor: cardBackground.value,
+		};
+	};
 
 	const chartData = computed(() => ({
 		labels: props.labels,
 		datasets: props.series.map(({ label, color, data }, seriesIndex) => ({
 			label,
 			data,
-			...areaStyle(color, seriesIndex),
+			...areaStyle(color, seriesIndex, label),
 		})),
 	}));
 

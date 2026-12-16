@@ -11,7 +11,7 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 // It is drawn under the datasets, so the hovered points sit on top of it.
 export const createHoverLinePlugin = (getStyle: () => HoverLineStyle): Plugin<'line'> => {
 	const lineX = new WeakMap<Chart<'line'>, number>();
-	const scheduled = new WeakSet<Chart<'line'>>();
+	const frames = new WeakMap<Chart<'line'>, number>();
 
 	return {
 		id: 'hoverLine',
@@ -30,13 +30,11 @@ export const createHoverLinePlugin = (getStyle: () => HoverLineStyle): Plugin<'l
 
 			lineX.set(chart, nextX);
 
-			if (nextX !== targetX && !scheduled.has(chart)) {
-				scheduled.add(chart);
-
-				requestAnimationFrame(() => {
-					scheduled.delete(chart);
+			if (nextX !== targetX && !frames.has(chart)) {
+				frames.set(chart, requestAnimationFrame(() => {
+					frames.delete(chart);
 					chart.draw();
-				});
+				}));
 			}
 
 			const { color, width } = getStyle();
@@ -49,6 +47,13 @@ export const createHoverLinePlugin = (getStyle: () => HoverLineStyle): Plugin<'l
 			ctx.lineTo(nextX, bottom);
 			ctx.stroke();
 			ctx.restore();
+		},
+		afterDestroy: (chart) => {
+			const frame = frames.get(chart);
+
+			if (frame !== undefined) {
+				cancelAnimationFrame(frame);
+			}
 		},
 	};
 };

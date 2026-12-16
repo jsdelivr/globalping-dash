@@ -3,6 +3,9 @@ const coolifyDeploymentBranch = process.env.COOLIFY_BRANCH;
 const isCoolifyPreview = process.env.ROBOTS_DISALLOW_ALL === '1'
 	|| Boolean(coolifyDeploymentBranch && coolifyDeploymentBranch !== productionBranch);
 
+const mockProbeData = process.env.MOCK_PROBE_DATA === '1'
+	|| (process.env.NODE_ENV === 'development' && !process.env.GP_API_URL && !process.env.NUXT_PUBLIC_GP_API_URL);
+
 const robotsDisallowedRoutes = [
 	'/authorize',
 	'/default-tag',
@@ -19,6 +22,7 @@ export default defineNuxtConfig({
 			directusUrl: process.env.DIRECTUS_URL || 'https://dash-directus.globalping.io',
 			directusPreview: false,
 			gpApiUrl: process.env.GP_API_URL || 'https://api.globalping.io',
+			probeDataUrl: mockProbeData ? '/api/mock-globalping' : '',
 			probeAdoptionPort: Number(process.env.PROBE_ADOPTION_PORT) || 7201,
 			gpSiteUrl: process.env.GP_SITE_URL || 'https://globalping.io',
 			itemsPerTablePage: 10,
@@ -53,6 +57,9 @@ export default defineNuxtConfig({
 	},
 	imports: {
 		scan: false,
+	},
+	nitro: {
+		scanDirs: mockProbeData ? [ `${import.meta.dirname}/server/mocks` ] : [],
 	},
 	ssr: false,
 	sourcemap: true,

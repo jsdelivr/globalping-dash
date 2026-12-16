@@ -1,3 +1,4 @@
+import { useProbeDataUrl } from '~/composables/useProbeDataUrl';
 import type { ProbeLogFilter } from '~/composables/useProbeLogFilters';
 import { sendToast } from '~/utils/send-toast';
 
@@ -43,7 +44,7 @@ export const useProbeLogStream = ({
 	filterUpdatePending,
 	followingLiveTail,
 }: ProbeLogStreamOptions) => {
-	const config = useRuntimeConfig();
+	const probeDataUrl = useProbeDataUrl();
 	const refreshTimeout = ref<ReturnType<typeof setTimeout>>();
 	// Immutable log pages are ordered oldest to newest; replace the array to update the cache.
 	const chunks = shallowRef<LogChunk[]>([]);
@@ -246,7 +247,7 @@ export const useProbeLogStream = ({
 		const requestTimeout = setTimeout(() => request.controller.abort(), REQUEST_TIMEOUT);
 
 		try {
-			return await $fetch<ProbeLogsResponse>(`${config.public.gpApiUrl}/v1/probes/${toValue(probeId)}/logs`, {
+			return await $fetch<ProbeLogsResponse>(`${probeDataUrl}/${toValue(probeId)}/logs`, {
 				params,
 				credentials: 'include',
 				signal: request.controller.signal,

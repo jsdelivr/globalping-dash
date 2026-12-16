@@ -12,6 +12,7 @@ RUN pnpm install --frozen-lockfile --prod=false
 COPY . .
 
 ARG ROBOTS_DISALLOW_ALL
+ARG MOCK_PROBE_DATA
 
 RUN pnpm exec nuxt prepare \
 	&& pnpm build

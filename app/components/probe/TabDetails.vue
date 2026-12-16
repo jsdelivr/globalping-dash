@@ -66,20 +66,6 @@
 			</div>
 		</div>
 
-		<div v-if="showChart" class="flex flex-col rounded-xl border border-surface-300 dark:border-dark-600">
-			<h3 class="flex h-10 items-center border-b border-surface-300 pl-6 font-bold text-dark-800 dark:border-dark-600 dark:text-bluegray-0">Tests (last 24h)</h3>
-			<div class="flex flex-col gap-6 p-6">
-				<div>
-					<span class="text-bluegray-900 dark:text-bluegray-0">Total: </span>
-					<span class="font-bold text-bluegray-900 dark:text-bluegray-0">{{ testsCountDisplayed }} tests</span>
-				</div>
-
-				<div class="h-36">
-					<ProbeTestsChart/>
-				</div>
-			</div>
-		</div>
-
 		<div class="flex flex-col gap-2 border-t py-4 sm:flex-row sm:items-center sm:justify-end">
 			<ProbeOwnerOnly v-if="probe.status !== 'offline'" v-slot="{ disabled }">
 				<Button
@@ -127,7 +113,6 @@
 
 <script setup lang="ts">
 	import { useGoogleMaps } from '~/composables/maps';
-	import { formatNumber } from '~/utils/format-number';
 	import { initGoogleMap } from '~/utils/init-google-map';
 	import { sendErrorToast } from '~/utils/send-toast';
 
@@ -193,9 +178,4 @@
 			removeWatcher();
 		}
 	});
-
-	// HANDLE CHART
-	const testsCount = ref(347530);
-	const testsCountDisplayed = formatNumber(testsCount.value);
-	const showChart = ref(false);
 </script>

@@ -9,6 +9,7 @@
 				type="bar"
 				:data="chartData"
 				:options="chartOptions"
+				:plugins="plugins"
 				class="h-64"
 				aria-label="Monthly recurring and one-time sponsorship amounts"
 			/>
@@ -21,6 +22,7 @@
 	import { useAppearance } from '~/store/appearance';
 	import { formatMoney } from '~/utils/format-money';
 	import { formatNumber } from '~/utils/format-number';
+	import { roundedBarStacks } from '~/utils/rounded-bar-stacks';
 
 	const props = defineProps<{
 		points: SponsorsChartPoint[];
@@ -34,6 +36,7 @@
 	const appearance = useAppearance();
 
 	const hasEvents = computed(() => props.points.some(point => point.events > 0));
+	const plugins = [ roundedBarStacks(7) ];
 
 	const chartData = computed(() => ({
 		labels: props.points.map(point => point.month),
@@ -44,10 +47,6 @@
 				backgroundColor: '#3b82f6',
 				borderColor: '#3b82f6',
 				stack: 'value',
-				borderSkipped: false,
-				borderRadius: (context: { dataIndex: number }) => props.points[context.dataIndex]?.oneTimeValue
-					? 0
-					: { topLeft: 7, topRight: 7 },
 				barPercentage: 0.72,
 				categoryPercentage: 0.8,
 				maxBarThickness: 40,
@@ -58,8 +57,6 @@
 				backgroundColor: '#f97316',
 				borderColor: '#f97316',
 				stack: 'value',
-				borderSkipped: false,
-				borderRadius: { topLeft: 7, topRight: 7 },
 				barPercentage: 0.72,
 				categoryPercentage: 0.8,
 				maxBarThickness: 40,
@@ -86,6 +83,7 @@
 				},
 			},
 			tooltip: {
+				animations: { size: { properties: [ 'width', 'height' ], duration: 0 } },
 				callbacks: {
 					title: () => null,
 					label: () => null,
@@ -103,7 +101,8 @@
 					},
 				},
 				bodyFont: { weight: 400, size: 13 },
-				padding: 10,
+				bodySpacing: 4,
+				padding: 12,
 				backgroundColor: bluegray700,
 			},
 		},

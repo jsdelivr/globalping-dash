@@ -90,8 +90,8 @@ export default {
 			'flex flex-col overflow-hidden max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-1rem)]',
 			'bg-surface-0 dark:bg-dark-700',
 			'text-surface-700 dark:text-white/80',
-			'border border-surface-300 dark:border-dark-600 rounded-lg',
-			'shadow-[0_10px_30px_rgb(23_35_58_/_0.10)]',
+			'border border-surface-300 dark:border-dark-600 rounded-md',
+			'shadow-md',
 		],
 	},
 	header: {
@@ -120,22 +120,17 @@ export default {
 	listContainer: {
 		class: 'dark-scrollbar min-h-0 overflow-auto overscroll-contain',
 	},
-	list: {
-		class: 'list-none m-0 px-2 pb-2 pt-0',
-	},
+	list: ({ props }) => ({
+		class: [ 'list-none m-0 p-1', { 'pt-0': props.filter }],
+	}),
 	option: ({ context }) => ({
 		class: [
 			'relative flex items-center min-h-9 gap-2.5 m-0 px-2.5 py-2',
-			'leading-none border-0 rounded',
-			'text-bluegray-900 dark:text-surface-0',
+			'leading-5 border-0 rounded-md',
+			context.selected ? 'text-bluegray-900 dark:text-surface-0' : 'text-surface-600 dark:text-white/70',
 			{
-				'bg-emerald-50 dark:bg-transparent': context.selected && !context.focused,
-				'bg-emerald-100': context.selected && context.focused,
-				'bg-surface-100': !context.selected && context.focused,
-				'dark:bg-dark-600': context.focused,
-				'hover:bg-emerald-100': context.selected && !context.disabled,
-				'hover:bg-surface-100': !context.selected && !context.disabled,
-				'dark:hover:bg-dark-600': !context.disabled,
+				// hovering focuses an option too, so one highlight follows both the mouse and the arrow keys
+				'bg-surface-100 dark:bg-dark-600': context.focused && !context.disabled,
 				'opacity-50 cursor-default': context.disabled,
 				'cursor-pointer': !context.disabled,
 			},

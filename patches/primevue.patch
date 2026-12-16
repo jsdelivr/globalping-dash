@@ -1,31 +1,29 @@
-diff --git a/tooltip/index.mjs b/tooltip/index.mjs
-index abae48ec6e71927f2f026857f1c909ff2ec4deaa..04576687ebd4e809d1e6e37a652b3689dc1f07ea 100644
---- a/tooltip/index.mjs
-+++ b/tooltip/index.mjs
-@@ -182,12 +182,12 @@ var Tooltip = BaseTooltip.extend('tooltip', {
-     onBlur: function onBlur(event) {
-       var el = event.currentTarget;
-       var hideDelay = el.$_ptooltipHideDelay;
--      this.hide(el, hideDelay);
-+      this.getTooltipElement(el) && this.hide(el, hideDelay);
+diff --git a/tablist/TabList.vue b/tablist/TabList.vue
+index c52f11532dcdd5762c05d080cc6e559f68b84131..38f5732c9de28f2261f4aa988f95540b47709560 100644
+--- a/tablist/TabList.vue
++++ b/tablist/TabList.vue
+@@ -166,7 +166,7 @@ export default {
+                 this.isNextButtonEnabled = list.offsetHeight >= offsetHeight && parseInt(scrollTop) !== scrollHeight - height;
+             } else {
+                 this.isPrevButtonEnabled = scrollLeft !== 0;
+-                this.isNextButtonEnabled = list.offsetWidth >= offsetWidth && parseInt(scrollLeft) !== scrollWidth - width;
++                this.isNextButtonEnabled = list.offsetWidth >= offsetWidth && scrollWidth - width - scrollLeft > 1;
+             }
+         },
+         getVisibleButtonWidths() {
+diff --git a/tablist/index.mjs b/tablist/index.mjs
+index e66b898a332e8bf9ce84406cacd82ec6912c1749..ae92e7672fa1e8e178486f5f7bb8764527370639 100644
+--- a/tablist/index.mjs
++++ b/tablist/index.mjs
+@@ -151,7 +151,7 @@ var script = {
+         this.isNextButtonEnabled = list.offsetHeight >= offsetHeight && parseInt(scrollTop) !== scrollHeight - height;
+       } else {
+         this.isPrevButtonEnabled = scrollLeft !== 0;
+-        this.isNextButtonEnabled = list.offsetWidth >= offsetWidth && parseInt(scrollLeft) !== scrollWidth - width;
++        this.isNextButtonEnabled = list.offsetWidth >= offsetWidth && scrollWidth - width - scrollLeft > 1;
+       }
      },
-     onClick: function onClick(event) {
-       var el = event.currentTarget;
-       var hideDelay = el.$_ptooltipHideDelay;
--      this.hide(el, hideDelay);
-+      this.getTooltipElement(el) && this.hide(el, hideDelay);
-     },
-     onKeydown: function onKeydown(event) {
-       var el = event.currentTarget;
-@@ -380,7 +380,7 @@ var Tooltip = BaseTooltip.extend('tooltip', {
-       var tooltipElement = this.getTooltipElement(el);
-       var arrowElement = this.getArrowElement(el);
-       var hostOffset = this.getHostOffset(el);
--      var left = hostOffset.left - getOuterWidth(tooltipElement);
-+      var left = Math.max(hostOffset.left + (getOuterWidth(el) - getOuterWidth(tooltipElement)) / 2, 0);
-       var top = hostOffset.top + (getOuterHeight(el) - getOuterHeight(tooltipElement)) / 2;
-       tooltipElement.style.left = left + 'px';
-       tooltipElement.style.top = top + 'px';
+     getVisibleButtonWidths: function getVisibleButtonWidths() {
 diff --git a/tieredmenu/BaseTieredMenu.vue b/tieredmenu/BaseTieredMenu.vue
 index 4febf5901b3944b7a316f7ca40af3cab968ecf95..6dea18b1b7eb0d40ef3459385fd0c98c093fe126 100644
 --- a/tieredmenu/BaseTieredMenu.vue
@@ -94,3 +92,31 @@ index 22cc0e5b2cea323564d8eb9d9ded9d7c9f234062..2d74a7259c2a37356aac320ceabfa05b
          this.onItemChange(event, 'hover');
        }
      },
+diff --git a/tooltip/index.mjs b/tooltip/index.mjs
+index 4fead8aff3d7ec0929f51a6f8f4b7ba6f5454f78..c3d7b5cbda9b34cc73805decfbc679922a7f6184 100644
+--- a/tooltip/index.mjs
++++ b/tooltip/index.mjs
+@@ -181,12 +181,12 @@ var Tooltip = BaseTooltip.extend('tooltip', {
+     onBlur: function onBlur(event) {
+       var el = event.currentTarget;
+       var hideDelay = el.$_ptooltipHideDelay;
+-      this.hide(el, hideDelay);
++      this.getTooltipElement(el) && this.hide(el, hideDelay);
+     },
+     onClick: function onClick(event) {
+       var el = event.currentTarget;
+       var hideDelay = el.$_ptooltipHideDelay;
+-      this.hide(el, hideDelay);
++      this.getTooltipElement(el) && this.hide(el, hideDelay);
+     },
+     onKeydown: function onKeydown(event) {
+       var el = event.currentTarget;
+@@ -383,7 +383,7 @@ var Tooltip = BaseTooltip.extend('tooltip', {
+       var tooltipElement = this.getTooltipElement(el);
+       var arrowElement = this.getArrowElement(el);
+       var hostOffset = this.getHostOffset(el);
+-      var left = hostOffset.left - getOuterWidth(tooltipElement);
++      var left = Math.max(hostOffset.left + (getOuterWidth(el) - getOuterWidth(tooltipElement)) / 2, 0);
+       var top = hostOffset.top + (getOuterHeight(el) - getOuterHeight(tooltipElement)) / 2;
+       tooltipElement.style.left = left + 'px';
+       tooltipElement.style.top = top + 'px';

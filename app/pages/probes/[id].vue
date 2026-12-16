@@ -127,12 +127,12 @@
 						/>
 					</TabPanel>
 
-					<TabPanel class="flex min-h-0 flex-1 flex-col" value="logs" tabindex="-1">
-						<ProbeTabLogs :probe-id="probeDetails.id"/>
-					</TabPanel>
-
 					<TabPanel class="pb-6" value="tests" tabindex="-1">
 						<ProbeTestsCard :probe-id="probeDetails.id"/>
+					</TabPanel>
+
+					<TabPanel class="flex min-h-0 flex-1 flex-col" value="logs" tabindex="-1">
+						<ProbeTabLogs :probe-id="probeDetails.id"/>
 					</TabPanel>
 
 					<TabPanel class="flex min-h-0 flex-1 flex-col" value="settings" tabindex="-1">
@@ -181,8 +181,8 @@
 	const probePageLink = ref('/probes');
 	const probeTabs = [
 		{ value: 'details', label: 'Details', svgIcon: 'radio' },
+		{ value: 'tests', label: 'Tests', icon: 'pi pi-chart-bar' },
 		{ value: 'logs', label: 'Logs', icon: 'pi pi-file' },
-		{ value: 'tests', label: 'Tests', icon: 'pi pi-list' },
 		{ value: 'settings', label: 'Settings', icon: 'pi pi-cog' },
 	];
 	const { activeTab, setActiveTab, selectTab, selectTabWithKeyboard } = useQueryTabs(probeTabs.map(({ value }) => value), 'details');

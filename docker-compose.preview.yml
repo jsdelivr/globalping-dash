@@ -1,0 +1,104 @@
+x-preview-secret-overrides: &preview-secret-overrides
+  # Coolify adds the application's env_file to each service and fills empty values from its settings.
+  PREVIEW_DB_PASSWORD: unused
+  PREVIEW_DB_ROOT_PASSWORD: unused
+  PREVIEW_ADMIN_PASSWORD: unused
+  PREVIEW_USER_PASSWORD: unused
+  PREVIEW_SIGNING_KEY: unused
+
+services:
+  MariaDB:
+    image: mariadb:12.3.3
+    profiles: [preview]
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      <<: *preview-secret-overrides
+      MARIADB_DATABASE: dashboard-globalping
+      MARIADB_USER: directus
+      MARIADB_PASSWORD: ${PREVIEW_DB_PASSWORD:-}
+      MARIADB_ROOT_PASSWORD: ${PREVIEW_DB_ROOT_PASSWORD:-}
+    volumes:
+      - preview-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 2s
+      retries: 30
+
+  Directus:
+    # The PR hostname is the same when Coolify builds and starts the stack.
+    image: globalping-preview-directus:${SERVICE_FQDN_DIRECTUS:-${COMPOSE_PROJECT_NAME}}
+    profiles: [base, preview]
+    build:
+      context: ./.preview-directus
+      dockerfile: .preview.Dockerfile
+    depends_on:
+      MariaDB:
+        condition: service_healthy
+        required: false
+    expose: ["8055"]
+    environment:
+      <<: *preview-secret-overrides
+      PORT: "8055"
+      PREVIEW_USER_PASSWORD: ${PREVIEW_USER_PASSWORD:-}
+      PREVIEW_SIGNING_KEY: ${PREVIEW_SIGNING_KEY:-}
+      DB_CLIENT: mysql
+      DB_HOST: ${SERVICE_NAME_MARIADB:-MariaDB}
+      DB_PORT: "3306"
+      DB_DATABASE: dashboard-globalping
+      DB_USER: directus
+      DB_PASSWORD: ${PREVIEW_DB_PASSWORD:-}
+      DB_CHARSET_NUMBER: "224"
+      DB_DECIMAL_NUMBERS: "true"
+      PUBLIC_URL: ${SERVICE_URL_DIRECTUS:-}
+      DASH_URL: ${SERVICE_URL_DASHBOARD:-}
+      ADMIN_EMAIL: admin@example.com
+      ADMIN_PASSWORD: ${PREVIEW_ADMIN_PASSWORD:-}
+      CORS_ENABLED: "false"
+      SESSION_COOKIE_NAME: gp_preview_session
+      SESSION_COOKIE_SECURE: "true"
+      SESSION_COOKIE_SAME_SITE: strict
+      REFRESH_TOKEN_COOKIE_SECURE: "true"
+      REFRESH_TOKEN_COOKIE_SAME_SITE: strict
+      QUERY_LIMIT_DEFAULT: "-1"
+      ROBOTS_TXT: "User-agent: *\nDisallow: /"
+      ELASTIC_APM_ACTIVE: "false"
+      AUTH_PROVIDERS: ""
+      ENABLE_E2E_MOCKS: "false"
+      TARGET_NODE_VERSION: ${TARGET_NODE_VERSION:-v22.23.4}
+      TARGET_HW_DEVICE_FIRMWARE: ${TARGET_HW_DEVICE_FIRMWARE:-v2.0}
+      CREDITS_PER_DOLLAR: "4000"
+      CREDITS_PER_ADOPTED_PROBE_DAY: "150"
+      CREDITS_BONUS_PER_100_DOLLARS: "5"
+      MAX_CREDITS_BONUS: "1500"
+      ADOPTED_PROBES_REQUIRED_ONLINE_TIMES: "120"
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8055/server/health"]
+      start_period: 5m
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  Dashboard:
+    image: globalping-preview-dashboard:${SERVICE_FQDN_DIRECTUS:-${COMPOSE_PROJECT_NAME}}
+    profiles: [base, preview]
+    build:
+      context: .
+      dockerfile: .preview.Dockerfile
+      args:
+        ROBOTS_DISALLOW_ALL: "1"
+    depends_on:
+      Directus:
+        condition: service_healthy
+    expose: ["13010"]
+    environment:
+      <<: *preview-secret-overrides
+      HOST: 0.0.0.0
+      PORT: "13010"
+      NUXT_PUBLIC_DIRECTUS_URL: ${SERVICE_URL_DIRECTUS:-}
+      NUXT_PUBLIC_DIRECTUS_PREVIEW: "true"
+      NUXT_PUBLIC_SERVER_URL: ${SERVICE_URL_DASHBOARD:-}
+      ELASTIC_APM_ACTIVE: "false"
+
+volumes:
+  preview-db:

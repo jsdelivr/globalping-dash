@@ -3,7 +3,6 @@ name: Stacked PR previews
 # Coolify's webhooks deploy PRs targeting master and clean up all closed PRs.
 on:
   pull_request:
-    branches-ignore: [ master ]
     types: [ opened, reopened, synchronize, edited ]
 
 permissions:
@@ -11,7 +10,9 @@ permissions:
 
 jobs:
   preview:
+    # Branch filters use the base of the whole stack. Check this PR's direct target here.
     if: >-
+      github.event.pull_request.base.ref != 'master' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       (github.event.action != 'edited' || github.event.changes.base.ref.from != null)
     runs-on: ubuntu-latest

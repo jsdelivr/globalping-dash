@@ -145,9 +145,9 @@
 
 		return {
 			fill: seriesIndex === 0 ? 'origin' : '-1',
-			// bands without outlines read as layers of one total, not as separate lines
 			backgroundColor: dimmed ? `${bluegray400.trim()}33` : `${color}b3`,
-			borderWidth: 0,
+			borderColor: color,
+			borderWidth: dimmed ? 0 : 1.5,
 			pointRadius: 0,
 			pointHoverRadius: dimmed ? 0 : 4,
 			pointHoverBackgroundColor: getHoverColor(color),

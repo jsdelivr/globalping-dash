@@ -77,6 +77,9 @@ export default defineNuxtConfig({
 		],
 	},
 	routeRules: {
+		'/security.txt': {
+			redirect: { to: '/.well-known/security.txt', statusCode: 301 },
+		},
 		'/favicon.ico': {
 			headers: { 'cache-control': 'public, max-age=3600' },
 		},

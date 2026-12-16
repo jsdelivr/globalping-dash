@@ -125,8 +125,8 @@ export default {
 	}),
 	option: ({ context }) => ({
 		class: [
-			'relative flex items-center min-h-9 gap-3 m-0 px-2 py-2',
-			'leading-normal border-0 rounded-md',
+			'relative flex items-center min-h-9 gap-2.5 m-0 px-2.5 py-2',
+			'leading-5 border-0 rounded-md',
 			context.selected ? 'text-bluegray-900 dark:text-surface-0' : 'text-surface-600 dark:text-white/70',
 			{
 				// hovering focuses an option too, so one highlight follows both the mouse and the arrow keys
@@ -139,8 +139,6 @@ export default {
 	}),
 	pcOptionCheckbox: {
 		root: ({ global }) => ({ ...global, class: [ global.class, 'shrink-0' ] }),
-		// MultiSelect draws the check icon itself, so the checkbox preset's icon size doesn't reach it
-		icon: { class: 'w-2.5 h-2.5' },
 	},
 	optionLabel: {
 		class: 'min-w-0 truncate',

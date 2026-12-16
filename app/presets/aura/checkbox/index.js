@@ -8,8 +8,7 @@ export default {
 			'align-bottom',
 
 			// Size
-			'w-4',
-			'h-4',
+			'size-[18px]',
 
 			// Misc
 			'cursor-pointer',
@@ -24,8 +23,9 @@ export default {
 			'justify-center',
 
 			// Size
-			'w-4',
-			'h-4',
+			'size-[18px]',
+			// MultiSelect and DataTable render their own checkmarks.
+			'[&>svg]:size-3',
 
 			// Shape
 			'rounded',
@@ -87,10 +87,6 @@ export default {
 	},
 	icon: ({ context, state }) => ({
 		class: [
-			// Size
-			'w-2.5',
-			'h-2.5',
-
 			// Colors
 			{
 				'text-white dark:text-surface-950': context.checked,

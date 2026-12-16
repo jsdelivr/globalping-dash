@@ -38,7 +38,7 @@ export default {
 			'rounded-md',
 
 			// Spacing
-			'p-2 gap-0.5',
+			'min-h-9 px-2.5 py-2 gap-2.5 leading-5',
 
 			// Colors
 			context.checked || context.selected ? 'text-bluegray-900 dark:text-surface-0' : 'bg-transparent text-surface-600 dark:text-white/70',
@@ -84,8 +84,7 @@ export default {
 	}),
 	nodeIcon: ({ context }) => ({
 		class: [
-			// Space
-			'mr-2',
+			{ hidden: !context.node.icon },
 
 			// Color
 			{

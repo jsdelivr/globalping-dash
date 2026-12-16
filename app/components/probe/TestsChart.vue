@@ -145,7 +145,7 @@
 
 		return {
 			fill: seriesIndex === 0 ? 'origin' : '-1',
-			backgroundColor: dimmed ? `${bluegray400.trim()}33` : `${color}b3`,
+			backgroundColor: dimmed ? `${bluegray400.trim()}33` : `${color}80`,
 			borderColor: color,
 			borderWidth: dimmed ? 0 : 1.5,
 			pointRadius: 0,

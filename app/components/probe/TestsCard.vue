@@ -78,6 +78,7 @@
 	import { useAppearance } from '~/store/appearance';
 	import { formatNumber } from '~/utils/format-number';
 	import { formatShare } from '~/utils/format-share';
+	import { minDelay } from '~/utils/min-delay';
 	import { pluralize } from '~/utils/pluralize';
 	import {
 		getProbeTestStatsRange,
@@ -110,11 +111,11 @@
 	const { data: points, error, status, refresh } = await useLazyAsyncData(`probe-test-stats-${props.probeId}`, async (_nuxtApp, { signal }) => {
 		const range = getProbeTestStatsRange(period.value, Date.now());
 
-		const { stats } = await $fetch<{ stats: ProbeTestStatsBucket[] }>(`${probeDataUrl}/${props.probeId}/stats`, {
+		const { stats } = await minDelay($fetch<{ stats: ProbeTestStatsBucket[] }>(`${probeDataUrl}/${props.probeId}/stats`, {
 			query: { period: toProbeTestStatsApiPeriod(period.value) },
 			credentials: 'include',
 			signal,
-		});
+		}));
 
 		return groupProbeTestStats(stats, range);
 	}, {

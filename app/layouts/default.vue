@@ -288,6 +288,7 @@
 <script lang="ts" setup>
 	import { defaults } from 'chart.js';
 	import capitalize from 'lodash/capitalize';
+	import { useAccountAvatarUrl } from '~/composables/useAccountAvatarUrl';
 	import { useNotifications } from '~/composables/useNotifications';
 	import { useAccount } from '~/store/account';
 	import { useAppearance } from '~/store/appearance';
@@ -372,12 +373,31 @@
 		{
 			key: 'manage-accounts',
 			label: 'Manage accounts',
+			githubId: undefined,
 			active: false,
 			badge: undefined,
 			icon: 'pi pi-sliders-h',
 			command: () => { manageAccountsDialog.value = true; },
 		},
 	]);
+
+	const getAvatarUrl = useAccountAvatarUrl();
+
+	onMounted(() => {
+		if (auth.adminMode) {
+			return;
+		}
+
+		for (const { active, githubId } of accountOptions.value) {
+			const url = getAvatarUrl(githubId);
+
+			if (!active && url) {
+				const image = new Image();
+				image.fetchPriority = 'low';
+				image.src = url;
+			}
+		}
+	});
 
 	const items = computed(() => [
 		{

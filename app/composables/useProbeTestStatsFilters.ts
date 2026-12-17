@@ -43,18 +43,18 @@ export const useProbeTestStatsFilters = () => {
 
 	const period = computed(() => periodOptions.find(option => option.value === route.query.period)?.value ?? DEFAULT_PERIOD);
 
-	const types = computed(() => parseQueryList(route.query.type, PROBE_TEST_TYPES));
+	const types = computed(() => parseQueryList(route.query.statisticsType, PROBE_TEST_TYPES));
 
-	const updateQuery = (query: { period?: string; type?: string }) => navigateTo({
+	const updateQuery = (query: { period?: string; statisticsType?: string }) => navigateTo({
 		query: {
 			...route.query,
 			...query,
 		},
-	});
+	}, { replace: true });
 
 	const setPeriod = (value: ProbeTestStatsPeriod) => updateQuery({ period: value === DEFAULT_PERIOD ? undefined : value });
 
-	const setTypes = (values: ProbeTestType[]) => updateQuery({ type: serializeQueryList(values, PROBE_TEST_TYPES) });
+	const setTypes = (values: ProbeTestType[]) => updateQuery({ statisticsType: serializeQueryList(values, PROBE_TEST_TYPES) });
 
 	return { period, periodOptions, setPeriod, types, typeOptions: TYPE_OPTIONS, setTypes };
 };

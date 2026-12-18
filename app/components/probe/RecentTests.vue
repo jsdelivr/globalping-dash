@@ -35,9 +35,9 @@
 
 		<span class="sr-only" role="status">{{ loading ? 'Loading tests' : '' }}</span>
 
-		<div v-if="status === 'error'" class="flex flex-col items-center gap-3 p-6" role="alert">
-			<AsyncBlockError class="w-full"/>
-			<Button label="Try again" icon="pi pi-refresh" severity="secondary" outlined @click="refresh()"/>
+		<div v-if="status === 'error'" class="mx-4 my-3 rounded-xl bg-surface-50 p-6 text-center dark:bg-dark-600">
+			<p class="font-semibold">No data to show</p>
+			<p class="mt-4">Unable to load recent tests.</p>
 		</div>
 
 		<template v-else>

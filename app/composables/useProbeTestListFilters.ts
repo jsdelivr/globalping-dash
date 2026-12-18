@@ -14,6 +14,16 @@ export const useProbeTestListFilters = () => {
 	// The dropdowns show a change at once; the URL, and with it the request, follows 450 ms after the last change.
 	const outcomes = ref(appliedOutcomes.value);
 	const types = ref(appliedTypes.value);
+	let changeWaiting = false;
+
+	// A URL change from elsewhere, e.g. a jump back through the history, updates the dropdowns too,
+	// unless they hold a change that is still waiting for its URL update.
+	watch([ () => route.query[OUTCOME_QUERY_KEY], () => route.query[TYPE_QUERY_KEY] ], () => {
+		if (!changeWaiting) {
+			outcomes.value = appliedOutcomes.value;
+			types.value = appliedTypes.value;
+		}
+	});
 
 	const filterQuery = computed(() => ({
 		outcomes: serializeQueryList(appliedOutcomes.value, PROBE_TEST_OUTCOMES),
@@ -22,23 +32,29 @@ export const useProbeTestListFilters = () => {
 
 	const filtersActive = computed(() => filterQuery.value.outcomes !== undefined || filterQuery.value.types !== undefined);
 
-	const updateQuery = () => navigateTo({
-		query: {
-			...route.query,
-			[OUTCOME_QUERY_KEY]: serializeQueryList(outcomes.value, PROBE_TEST_OUTCOMES),
-			[TYPE_QUERY_KEY]: serializeQueryList(types.value, PROBE_TEST_TYPES),
-		},
-	}, { replace: true });
+	const updateQuery = () => {
+		changeWaiting = false;
+
+		return navigateTo({
+			query: {
+				...route.query,
+				[OUTCOME_QUERY_KEY]: serializeQueryList(outcomes.value, PROBE_TEST_OUTCOMES),
+				[TYPE_QUERY_KEY]: serializeQueryList(types.value, PROBE_TEST_TYPES),
+			},
+		}, { replace: true });
+	};
 
 	const updateQueryDebounced = debounce(updateQuery, 450);
 
 	const setOutcomes = (values: ProbeTestOutcome[]) => {
 		outcomes.value = keepSoleSelected(values, outcomes.value, PROBE_TEST_OUTCOMES);
+		changeWaiting = true;
 		updateQueryDebounced();
 	};
 
 	const setTypes = (values: ProbeTestType[]) => {
 		types.value = keepSoleSelected(values, types.value, PROBE_TEST_TYPES);
+		changeWaiting = true;
 		updateQueryDebounced();
 	};
 

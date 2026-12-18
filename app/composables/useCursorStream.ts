@@ -611,6 +611,13 @@ export const useCursorStream = <T extends CursorStreamItem>({
 		}
 	}, { flush: 'sync', immediate: true });
 
+	// A filter update that settles without a change starts no request, so restart polling it held back.
+	watch(() => toValue(filterUpdatePending), (updatePending) => {
+		if (!updatePending) {
+			scheduleRefresh();
+		}
+	});
+
 	// Reuse this composable safely when the route changes to another source.
 	watch(() => toValue(sourceId), (currentSourceId, previousSourceId) => {
 		if (currentSourceId !== previousSourceId) {

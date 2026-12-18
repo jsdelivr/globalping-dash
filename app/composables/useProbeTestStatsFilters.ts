@@ -1,6 +1,6 @@
 import { MONTH_NAMES } from '~/constants/months';
 import { FIRST_STATS_MONTH, PROBE_TEST_TYPE_SERIES, PROBE_TEST_TYPES, type ProbeTestStatsPeriod, type ProbeTestType } from '~/utils/probe-test-stats';
-import { parseQueryList, serializeQueryList } from '~/utils/query-list';
+import { keepSoleSelected, parseQueryList, serializeQueryList } from '~/utils/query-list';
 
 type PeriodOption = {
 	label: string;
@@ -54,7 +54,7 @@ export const useProbeTestStatsFilters = () => {
 
 	const setPeriod = (value: ProbeTestStatsPeriod) => updateQuery({ period: value === DEFAULT_PERIOD ? undefined : value });
 
-	const setTypes = (values: ProbeTestType[]) => updateQuery({ statisticsType: serializeQueryList(values, PROBE_TEST_TYPES) });
+	const setTypes = (values: ProbeTestType[]) => updateQuery({ statisticsType: serializeQueryList(keepSoleSelected(values, types.value, PROBE_TEST_TYPES), PROBE_TEST_TYPES) });
 
 	return { period, periodOptions, setPeriod, types, typeOptions: TYPE_OPTIONS, setTypes };
 };

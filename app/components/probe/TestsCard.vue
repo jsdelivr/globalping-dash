@@ -47,7 +47,7 @@
 								:options="typeOptions"
 								option-label="label"
 								option-value="value"
-								:option-disabled="isTypeOptionDisabled"
+								:option-disabled="isSoleSelected(types)"
 								:show-toggle-all="false"
 								class="w-32 xl:w-40"
 								:pt="{
@@ -89,8 +89,8 @@
 		PROBE_TEST_TYPES,
 		toProbeTestStatsApiPeriod,
 		type ProbeTestStatsBucket,
-		type ProbeTestType,
 	} from '~/utils/probe-test-stats';
+	import { isSoleSelected } from '~/utils/query-list';
 
 	const props = defineProps<{
 		probeId: string;
@@ -128,8 +128,6 @@
 	const labels = computed(() => points.value.map(point => point.label));
 	const typesFiltered = computed(() => types.value.length < PROBE_TEST_TYPES.length);
 	const selectedTypesLabel = computed(() => types.value.map(type => PROBE_TEST_TYPE_SERIES[type].label).join(', '));
-
-	const isTypeOptionDisabled = (option: { value: ProbeTestType }) => types.value.length === 1 && types.value[0] === option.value;
 
 	const typeSeries = computed(() => PROBE_TEST_TYPES.map(testType => ({
 		label: PROBE_TEST_TYPE_SERIES[testType].label,

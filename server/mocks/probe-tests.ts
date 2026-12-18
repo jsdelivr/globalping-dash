@@ -1,5 +1,22 @@
+import { hash } from 'node:crypto';
 import { crc32 } from 'node:zlib';
 import type { ProbeTestStatsBucket } from '~/utils/probe-test-stats';
+
+const BASE62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+
+// Match Globalping's v2 measurement IDs, with a repeatable token in place of random characters.
+export const measurementId = (key: string, timestamp: number) => {
+	const bytes = hash('sha256', key, 'buffer');
+	const token = Array.from(bytes.subarray(0, 16), byte => BASE62[byte % 62]).join('');
+	let time = '';
+
+	for (let minutes = Math.floor(timestamp / 60_000); minutes > 0; minutes = Math.floor(minutes / 62)) {
+		time = BASE62[minutes % 62] + time;
+	}
+
+	// Combined storage, postgresV1, anonymous user.
+	return `2${token}000${time}`;
+};
 
 // Seed each day separately so overlapping periods, and the recent tests list, show the same traffic and outages.
 export const dailyTestCounts = (probeId: string | undefined, day: number): ProbeTestStatsBucket['tests'] | null => {

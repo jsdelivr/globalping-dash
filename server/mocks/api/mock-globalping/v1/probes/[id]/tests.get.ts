@@ -1,6 +1,5 @@
 import { crc32 } from 'node:zlib';
-import { measurementId } from '#server/mocks/probe-logs';
-import { dailyTestCounts } from '#server/mocks/probe-tests';
+import { dailyTestCounts, measurementId } from '#server/mocks/probe-tests';
 import { PROBE_TEST_OUTCOMES, PROBE_TEST_TYPES, type ProbeTestOutcome, type ProbeTestType } from '~/utils/probe-test-stats';
 
 const DAY = 24 * 60 * 60 * 1000;

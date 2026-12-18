@@ -5,6 +5,8 @@ import { findVisibleRows } from '~/utils/visible-rows';
 const LOAD_OLDER_THRESHOLD = 200;
 const LIVE_EDGE_RESUME_THRESHOLD = 20;
 const LIVE_EDGE_PAUSE_THRESHOLD = 60;
+const ARRIVAL_DURATION = 450;
+const ROW_OFFSET_TOLERANCE = 1;
 
 interface ProbeTestViewportOptions {
 	detachedFromLiveEdge: MaybeRefOrGetter<boolean>;
@@ -37,6 +39,34 @@ export const useProbeTestViewport = ({
 		const { firstVisible, visibleEnd } = findVisibleRows(container, rows);
 
 		return Array.from({ length: visibleEnd - firstVisible }, (_, index) => rows[firstVisible + index]!);
+	};
+
+	const getRowOffset = (row: HTMLElement) => row.offsetTop - row.parentElement!.offsetTop;
+
+	// New tests push the rows that were in view down together; anything else, such as a filter change, just renders.
+	const pushDownVisibleRows = (container: HTMLElement, previousRows: { key: string; offset: number }[]) => {
+		const rows = previousRows.map(({ key }) => container.querySelector<HTMLElement>(`[data-test-key="${key}"]`));
+		const shift = rows[0] ? getRowOffset(rows[0]) - previousRows[0]!.offset : 0;
+
+		if (shift <= 0 || shift > container.clientHeight || rows.some((row, index) => !row || Math.abs(getRowOffset(row) - previousRows[index]!.offset - shift) > ROW_OFFSET_TOLERANCE)) {
+			return;
+		}
+
+		const slide = { transform: `translateY(-${shift}px)` };
+		let arriving = true;
+
+		for (let row = rows[0]!.parentElement!.firstElementChild; row; row = row.nextElementSibling) {
+			arriving &&= row !== rows[0];
+
+			// The new rows also fade in as they come out from under the header.
+			row.animate(arriving
+				? [{ ...slide, opacity: 0 }, { opacity: 0, offset: 0.3 }, { transform: 'none', opacity: 1 }]
+				: [ slide, { transform: 'none' }], { duration: ARRIVAL_DURATION, easing: 'ease-in-out' });
+
+			if (row === rows.at(-1)) {
+				break;
+			}
+		}
 	};
 
 	// A scroll event can fire many times per frame, so keep this handler cheap and throttled.
@@ -81,9 +111,19 @@ export const useProbeTestViewport = ({
 
 	// Live updates and fresh snapshots arrive only near the top, so show the newest tests.
 	watch(() => toValue(liveRevision), () => {
+		const previousRows = getVisibleRows().map(row => ({ key: row.dataset.testKey!, offset: getRowOffset(row) }));
+
 		void nextTick(() => {
-			if (testContainer.value) {
-				testContainer.value.scrollTop = 0;
+			const container = testContainer.value;
+
+			if (!container) {
+				return;
+			}
+
+			container.scrollTop = 0;
+
+			if (previousRows.length && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+				pushDownVisibleRows(container, previousRows);
 			}
 		});
 	});

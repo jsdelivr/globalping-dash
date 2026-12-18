@@ -166,7 +166,8 @@ export const useCursorStream = <T extends CursorStreamItem>({
 		clearTimeout(refreshTimeout.value);
 
 		// Poll only while following the live edge and connected to the newest data.
-		if (((!followingLiveEdge.value || detachedFromLiveEdge.value) && !returnToLiveRequested)
+		// A filter replacement discards the loaded items, so it retries wherever the view is.
+		if (((!followingLiveEdge.value || detachedFromLiveEdge.value) && !returnToLiveRequested && !filterReplacementPending.value)
 			|| activeRequest) {
 			return;
 		}
@@ -394,7 +395,7 @@ export const useCursorStream = <T extends CursorStreamItem>({
 	async function refresh () {
 		if (toValue(filterUpdatePending)
 			|| activeRequest
-			|| (!followingLiveEdge.value && !returnToLiveRequested)) {
+			|| (!followingLiveEdge.value && !returnToLiveRequested && !filterReplacementPending.value)) {
 			return;
 		}
 

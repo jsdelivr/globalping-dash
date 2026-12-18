@@ -153,7 +153,7 @@ export default {
 
 			// Secondary
 			{ 'hover:bg-surface-200 dark:hover:bg-dark-500 hover:border-surface-200 dark:hover:border-dark-500': props.severity === 'secondary' && !props.text && !props.outlined && !props.plain },
-			{ 'focus-visible:ring-bluegray-500 dark:focus-visible:ring-bluegray-400': props.severity === 'secondary' },
+			{ 'focus-visible:ring-primary focus-visible:border-primary': props.severity === 'secondary' },
 			// Text & Outlined Button
 			{ 'hover:bg-bluegray-50 dark:hover:bg-dark-700': (props.text || props.outlined) && props.severity === 'secondary' && !props.plain },
 

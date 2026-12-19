@@ -60,7 +60,7 @@
 					>
 						<button
 							type="button"
-							class="col-span-4 -mx-2 -my-1 grid grid-cols-subgrid items-center rounded-md px-2 py-1 text-left transition-opacity hover:bg-surface-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary dark:hover:bg-dark-700"
+							class="relative col-span-4 -mx-2 -my-1 grid grid-cols-subgrid items-center rounded-md px-2 py-1 text-left transition-opacity hover:bg-surface-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary dark:hover:bg-dark-700"
 							:class="{ 'opacity-40': highlighted && highlighted !== item.label, 'bg-surface-100 dark:bg-dark-700': pinned === item.label }"
 							:aria-pressed="pinned === item.label"
 							@pointerenter="previewHighlight($event, item.label)"

@@ -102,6 +102,18 @@ export const formatDateTime = (dateTime: string | Date | null) => {
 };
 
 /**
+ * Convert a recent timestamp to a local time string relative to `now`, such as
+ * "Today, 12:15:41 PM", "Yesterday, 12:15:41 PM" or "Dec 12, 9:03:11 AM"
+*/
+export const formatRecentDateTime = (dateTime: string | Date, now: Date) => {
+	const date = new Date(dateTime);
+	const daysAgo = Math.round((new Date(now).setHours(0, 0, 0, 0) - new Date(date).setHours(0, 0, 0, 0)) / (24 * 60 * 60 * 1000));
+	const day = [ 'Today', 'Yesterday' ][daysAgo] ?? formatDate(date, 'short');
+
+	return `${day}, ${date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' })}`;
+};
+
+/**
  * Convert a timestamp to a full time string, such as 2025-01-24 02:00:00 +02:00
 */
 export const formatTechnicalDateTime = (dateTime: string | Date | null) => {

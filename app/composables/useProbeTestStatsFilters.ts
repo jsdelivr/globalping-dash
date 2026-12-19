@@ -1,5 +1,6 @@
 import { MONTH_NAMES } from '~/constants/months';
 import { FIRST_STATS_MONTH, PROBE_TEST_TYPE_SERIES, PROBE_TEST_TYPES, type ProbeTestStatsPeriod, type ProbeTestType } from '~/utils/probe-test-stats';
+import { keepSoleSelected, parseQueryList, serializeQueryList } from '~/utils/query-list';
 
 type PeriodOption = {
 	label: string;
@@ -42,28 +43,18 @@ export const useProbeTestStatsFilters = () => {
 
 	const period = computed(() => periodOptions.find(option => option.value === route.query.period)?.value ?? DEFAULT_PERIOD);
 
-	const types = computed(() => {
-		const queryTypes = typeof route.query.type === 'string' ? route.query.type.split(',') : [];
+	const types = computed(() => parseQueryList(route.query.statisticsType, PROBE_TEST_TYPES));
 
-		if (!queryTypes.length || !queryTypes.every(type => PROBE_TEST_TYPES.includes(type as ProbeTestType))) {
-			return [ ...PROBE_TEST_TYPES ];
-		}
-
-		return PROBE_TEST_TYPES.filter(type => queryTypes.includes(type));
-	});
-
-	const updateQuery = (query: { period?: string; type?: string }) => navigateTo({
+	const updateQuery = (query: { period?: string; statisticsType?: string }) => navigateTo({
 		query: {
 			...route.query,
 			...query,
 		},
-	});
+	}, { replace: true });
 
 	const setPeriod = (value: ProbeTestStatsPeriod) => updateQuery({ period: value === DEFAULT_PERIOD ? undefined : value });
 
-	const setTypes = (values: ProbeTestType[]) => updateQuery({
-		type: values.length === PROBE_TEST_TYPES.length ? undefined : PROBE_TEST_TYPES.filter(type => values.includes(type)).join(','),
-	});
+	const setTypes = (values: ProbeTestType[]) => updateQuery({ statisticsType: serializeQueryList(keepSoleSelected(values, types.value, PROBE_TEST_TYPES), PROBE_TEST_TYPES) });
 
 	return { period, periodOptions, setPeriod, types, typeOptions: TYPE_OPTIONS, setTypes };
 };

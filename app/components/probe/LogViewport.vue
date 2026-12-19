@@ -47,7 +47,8 @@
 </template>
 
 <script setup lang="ts">
-	import type { CaptureProbeLogHistoryViewport, StoredProbeLog } from '~/composables/useProbeLogStream';
+	import type { CaptureCursorStreamHistoryViewport } from '~/composables/useCursorStream';
+	import type { StoredProbeLog } from '~/composables/useProbeLogStream';
 	import { useProbeLogViewport } from '~/composables/useProbeLogViewport';
 	import { formatTechnicalDateTime } from '~/utils/date-formatters';
 
@@ -61,7 +62,7 @@
 		detachedFromLiveEdge: boolean;
 		emptyStateText: string;
 		canLoadOlderLogs: boolean;
-		requestOlderLogs: (captureViewport: CaptureProbeLogHistoryViewport) => void;
+		requestOlderLogs: (captureViewport: CaptureCursorStreamHistoryViewport) => void;
 		requestLatestBootstrap: () => void;
 		tailRevision: number;
 	}>();

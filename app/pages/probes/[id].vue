@@ -127,8 +127,9 @@
 						/>
 					</TabPanel>
 
-					<TabPanel class="pb-6" value="tests" tabindex="-1">
+					<TabPanel class="flex flex-col gap-6 pb-6" value="tests" tabindex="-1">
 						<ProbeTestsCard :probe-id="probeDetails.id"/>
+						<ProbeRecentTests :probe-id="probeDetails.id"/>
 					</TabPanel>
 
 					<TabPanel class="flex min-h-0 flex-1 flex-col" value="logs" tabindex="-1">

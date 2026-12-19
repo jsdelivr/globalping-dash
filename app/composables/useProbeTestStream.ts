@@ -16,7 +16,7 @@ export type ProbeTest = {
 
 type ProbeTestsResponse = {
 	tests: ProbeTest[];
-	cursor: string | null;
+	oldestCursor: string | null;
 	liveCursor: string;
 	hasOlder: boolean;
 };
@@ -57,7 +57,7 @@ export const useProbeTestStream = ({
 		return {
 			// The API lists the newest tests first; the stream keeps them oldest first.
 			items: response.tests.map((test): StoredProbeTest => ({ ...test, _key: `${test.measurementId}_${test.testId}` })).reverse(),
-			firstCursor: response.cursor,
+			firstCursor: response.oldestCursor,
 			liveCursor: response.liveCursor,
 			hasOlder: response.hasOlder,
 		};

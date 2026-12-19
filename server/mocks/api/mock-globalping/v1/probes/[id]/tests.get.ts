@@ -119,7 +119,7 @@ export default defineEventHandler((event) => {
 
 	return {
 		tests: tests.map(test => ({ ...test, timestamp: new Date(test.timestamp).toISOString() })),
-		cursor: oldest ? `${oldest.timestamp}_${oldest.measurementId}` : null,
+		oldestCursor: oldest ? `${oldest.timestamp}_${oldest.measurementId}` : null,
 		liveCursor: `${now - LIVE_CURSOR_DELAY}`,
 		hasOlder,
 	};

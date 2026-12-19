@@ -2,7 +2,7 @@ import { probeEvents } from '#server/mocks/probe-logs';
 
 const INTERVAL = 2000;
 const SLOTS_PER_CYCLE = 10 * 60 * 1000 / INTERVAL;
-const HISTORY_SIZE = 25_000;
+const HISTORY_SIZE = 30 * 24 * 60 * 60 * 1000 / INTERVAL;
 const PAGE_SIZE = 1000;
 
 export default defineEventHandler((event) => {

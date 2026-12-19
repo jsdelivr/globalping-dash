@@ -96,11 +96,11 @@
 						<span role="cell" class="whitespace-nowrap text-bluegray-900 max-md:order-2 max-md:text-xs max-md:text-bluegray-500 md:p-2 md:pl-6 dark:text-bluegray-0 max-md:dark:text-bluegray-300">
 							{{ test.time }}
 						</span>
-						<span role="cell" class="flex items-center gap-2 whitespace-nowrap max-md:order-3 max-md:text-bluegray-500 md:p-2 max-md:dark:text-bluegray-300">
+						<span role="cell" class="flex items-center gap-2 whitespace-nowrap max-md:order-1 md:p-2">
 							<span class="size-2.5 shrink-0 rounded-sm" :style="{ backgroundColor: typeColor(test.testType) }" aria-hidden="true"/>
 							{{ PROBE_TEST_TYPE_SERIES[test.testType].label }}
 						</span>
-						<span role="cell" class="flex items-center gap-2 whitespace-nowrap max-md:order-1 md:p-2">
+						<span role="cell" class="flex items-center gap-2 whitespace-nowrap max-md:order-3 max-md:text-bluegray-500 md:p-2 max-md:dark:text-bluegray-300">
 							<span class="size-2.5 shrink-0 rounded-full" :style="{ backgroundColor: outcomeColor(test.outcome) }" aria-hidden="true"/>
 							{{ PROBE_TEST_OUTCOME_SERIES[test.outcome].label }}
 						</span>

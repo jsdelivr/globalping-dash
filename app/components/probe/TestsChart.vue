@@ -80,7 +80,7 @@
 </template>
 
 <script setup lang="ts">
-	import type { CartesianScaleOptions, Chart as ChartJs, FontSpec, Plugin, Scale, TooltipModel } from 'chart.js';
+	import type { CartesianScaleOptions, Chart as ChartJs, FontSpec, LineElement, Plugin, Scale, TooltipModel } from 'chart.js';
 	import { getHoverColor, toFont } from 'chart.js/helpers';
 	import isEqual from 'lodash/isEqual';
 	import Chart from 'primevue/chart';
@@ -140,12 +140,20 @@
 		}
 	};
 
+	const areaOpacity = (label: string) => {
+		if (!highlighted.value) {
+			return '80';
+		}
+
+		return highlighted.value === label ? '9e' : '33';
+	};
+
 	const areaStyle = (color: string, seriesIndex: number, label: string) => {
 		const dimmed = highlighted.value !== undefined && highlighted.value !== label;
 
 		return {
 			fill: seriesIndex === 0 ? 'origin' : '-1',
-			backgroundColor: dimmed ? `${bluegray400.trim()}33` : `${color}80`,
+			backgroundColor: `${color}${areaOpacity(label)}`,
 			borderColor: color,
 			borderWidth: dimmed ? 0 : 1.5,
 			pointRadius: 0,
@@ -163,6 +171,41 @@
 			...areaStyle(color, seriesIndex, label),
 		})),
 	}));
+
+	// While a band is highlighted, thin gaps in the card's color separate the other bands.
+	const bandGaps: Plugin<'line'> = {
+		id: 'bandGaps',
+		beforeDatasetsDraw: (chart) => {
+			if (!highlighted.value) {
+				return;
+			}
+
+			const { ctx, chartArea } = chart;
+			const lines = props.series.map((_, index) => chart.getDatasetMeta(index).dataset as LineElement);
+
+			lines.forEach((line, index) => {
+				if (props.series[index]!.label === highlighted.value) {
+					return;
+				}
+
+				const lowerEdge = lines[index - 1]?.points ?? line.points.map(({ x }) => ({ x, y: chartArea.bottom }));
+
+				ctx.save();
+				ctx.beginPath();
+				line.path(ctx);
+				lowerEdge.slice().reverse().forEach(({ x, y }) => ctx.lineTo(x!, y!));
+				ctx.clip();
+
+				// the clip leaves only the half of the stroke inside the band
+				ctx.beginPath();
+				line.path(ctx);
+				ctx.strokeStyle = cardBackground.value;
+				ctx.lineWidth = 3;
+				ctx.stroke();
+				ctx.restore();
+			});
+		},
+	};
 
 	const hoverLine = createHoverLinePlugin(() => ({
 		color: appearance.theme === 'dark' ? 'rgba(255, 255, 255, 0.4)' : 'rgba(0, 0, 0, 0.4)',
@@ -242,6 +285,7 @@
 		maintainAspectRatio: false,
 		interaction: { mode: 'index' as const, intersect: false },
 		plugins: {
+			filler: { drawTime: 'beforeDatasetsDraw' as const },
 			legend: { display: false },
 			tooltip: {
 				enabled: false,
@@ -293,7 +337,7 @@
 		},
 	};
 
-	const plugins = [ hoverLine, clearTooltip ];
+	const plugins = [ bandGaps, hoverLine, clearTooltip ];
 
 	const body = useTemplateRef<HTMLElement>('body');
 	const chart = useTemplateRef<InstanceType<typeof Chart>>('chart');

@@ -140,28 +140,30 @@
 		}
 	};
 
+	const LINE_WIDTH = 1.5;
+
+	const isDimmed = (label: string) => highlighted.value !== undefined && highlighted.value !== label;
+
 	const areaOpacity = (label: string) => {
 		if (!highlighted.value) {
 			return '80';
 		}
 
-		return highlighted.value === label ? '9e' : '1f';
+		return isDimmed(label) ? '1f' : '9e';
 	};
 
-	const areaStyle = (color: string, seriesIndex: number, label: string) => {
-		const dimmed = highlighted.value !== undefined && highlighted.value !== label;
-
-		return {
-			fill: seriesIndex === 0 ? 'origin' : '-1',
-			backgroundColor: `${color}${areaOpacity(label)}`,
-			borderColor: color,
-			borderWidth: dimmed ? 0 : 1.5,
-			pointRadius: 0,
-			pointHoverRadius: dimmed ? 0 : 4,
-			pointHoverBackgroundColor: getHoverColor(color),
-			pointHoverBorderColor: cardBackground.value,
-		};
-	};
+	// The chart calls the highlight styles on each update, so a new highlight animates in place instead of rebuilding it.
+	const areaStyle = (color: string, seriesIndex: number, label: string) => ({
+		fill: seriesIndex === 0 ? 'origin' : '-1',
+		backgroundColor: () => `${color}${areaOpacity(label)}`,
+		borderColor: color,
+		borderWidth: () => isDimmed(label) ? 0 : LINE_WIDTH,
+		clip: LINE_WIDTH / 2,
+		pointRadius: 0,
+		pointHoverRadius: () => isDimmed(label) ? 0 : 4,
+		pointHoverBackgroundColor: getHoverColor(color),
+		pointHoverBorderColor: cardBackground.value,
+	});
 
 	const chartData = computed(() => ({
 		labels: props.labels,
@@ -172,19 +174,17 @@
 		})),
 	}));
 
-	// While a band is highlighted, thin gaps in the card's color separate the other bands.
+	// While a band is highlighted, thin gaps in the card's color separate the other bands, fading in as their lines disappear.
 	const bandGaps: Plugin<'line'> = {
 		id: 'bandGaps',
 		beforeDatasetsDraw: (chart) => {
-			if (!highlighted.value) {
-				return;
-			}
-
 			const { ctx, chartArea } = chart;
 			const lines = props.series.map((_, index) => chart.getDatasetMeta(index).dataset as LineElement);
 
 			lines.forEach((line, index) => {
-				if (props.series[index]!.label === highlighted.value) {
+				const opacity = 1 - line.options.borderWidth / LINE_WIDTH;
+
+				if (!opacity) {
 					return;
 				}
 
@@ -199,6 +199,7 @@
 				// the clip leaves only the half of the stroke inside the band
 				ctx.beginPath();
 				line.path(ctx);
+				ctx.globalAlpha = opacity;
 				ctx.strokeStyle = cardBackground.value;
 				ctx.lineWidth = 3;
 				ctx.stroke();
@@ -282,6 +283,7 @@
 				grownLabels = this.data.labels;
 			},
 		},
+		transitions: { highlight: { animation: { duration: 300 } } },
 		maintainAspectRatio: false,
 		interaction: { mode: 'index' as const, intersect: false },
 		plugins: {
@@ -343,6 +345,7 @@
 	const chart = useTemplateRef<InstanceType<typeof Chart>>('chart');
 
 	watch(() => props.axisWidth, () => chart.value?.refresh());
+	watch(highlighted, () => chart.value?.getChart()?.update('highlight'));
 
 	// A type change keeps the chart's height, so a shorter legend doesn't shift the page and close the open type filter.
 	const heldHeight = ref<string>();

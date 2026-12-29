@@ -145,7 +145,7 @@
 			return '80';
 		}
 
-		return highlighted.value === label ? '9e' : '33';
+		return highlighted.value === label ? '9e' : '1f';
 	};
 
 	const areaStyle = (color: string, seriesIndex: number, label: string) => {

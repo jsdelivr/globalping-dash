@@ -53,15 +53,16 @@
 				<!-- a wide chart puts two legend items in each row -->
 				<ul class="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-2 text-sm sm:grid-cols-[repeat(2,auto_minmax(0,1fr)_auto_auto)] md:grid-cols-[auto_minmax(0,1fr)_auto_auto] 2xl:grid-cols-[repeat(2,auto_minmax(0,1fr)_auto_auto)]">
 					<li
-						v-for="(item, index) in legend"
+						v-for="(item, index) in seriesTotals"
 						:key="item.label"
 						class="col-span-4 grid grid-cols-subgrid items-center"
 						:class="{ 'sm:pl-5 md:pl-0 2xl:pl-5': index % 2 }"
 					>
 						<button
 							type="button"
-							class="relative col-span-4 -mx-2 -my-1 grid grid-cols-subgrid items-center rounded-md px-2 py-1 text-left transition-opacity hover:bg-surface-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary dark:hover:bg-dark-700"
-							:class="{ 'opacity-40': highlighted && highlighted !== item.label, 'bg-surface-100 dark:bg-dark-700': pinned === item.label }"
+							class="relative col-span-4 -mx-2 -my-1 grid grid-cols-subgrid items-center rounded-md px-2 py-1 text-left transition-opacity focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary enabled:hover:bg-surface-100 dark:enabled:hover:bg-dark-700"
+							:class="{ 'opacity-40': highlighted && highlighted !== item.label, 'bg-surface-100 dark:bg-dark-700': pinned === item.label && item.total }"
+							:disabled="!item.total"
 							:aria-pressed="pinned === item.label"
 							@pointerenter="previewHighlight($event, item.label)"
 							@pointerleave="previewHighlight($event, undefined)"
@@ -118,19 +119,18 @@
 	})));
 
 	const total = computed(() => seriesTotals.value.reduce((sum, item) => sum + item.total, 0));
-	const legend = computed(() => seriesTotals.value.filter(item => item.total > 0));
 
 	const pointTotals = computed(() => props.labels.map((_, dataIndex) => props.series.reduce((sum, { data }) => sum + data[dataIndex]!, 0)));
 
 	const cardBackground = computed(() => appearance.theme === 'dark' ? dark800 : '#ffffff');
 
-	// A legend item highlights its band while the mouse is over it, and a click keeps it highlighted.
+	// A legend item highlights its band while the mouse is over it, and a click keeps it highlighted; a series without tests has no band.
 	const previewed = ref<string>();
 	const pinned = ref<string>();
 
 	const highlighted = computed(() => {
 		const label = previewed.value ?? pinned.value;
-		return legend.value.some(item => item.label === label) ? label : undefined;
+		return seriesTotals.value.some(item => item.label === label && item.total) ? label : undefined;
 	});
 
 	// a tap on a touch screen would leave its preview behind, so only a mouse previews
@@ -256,8 +256,8 @@
 
 		tooltip.value = {
 			title: props.labels[dataIndex]!,
-			// every series in the legend gets a row, zeros included, so the tooltip keeps its size from point to point
-			rows: legend.value.map(({ label, color, data }) => ({ label, color, value: data[dataIndex]! })),
+			// every series gets a row, zeros included, so the tooltip keeps its size from point to point
+			rows: seriesTotals.value.map(({ label, color, data }) => ({ label, color, value: data[dataIndex]! })),
 			total: pointTotals.value[dataIndex]!,
 			left: tooltip.value?.left ?? 0,
 			// an open tooltip glides to the next point along with the hover line; a new one appears in place
@@ -347,7 +347,7 @@
 	watch(() => props.axisWidth, () => chart.value?.refresh());
 	watch(highlighted, () => chart.value?.getChart()?.update('highlight'));
 
-	// A type change keeps the chart's height, so a shorter legend doesn't shift the page and close the open type filter.
+	// A type change keeps the chart's height, so the empty text doesn't shift the page and close the open type filter.
 	const heldHeight = ref<string>();
 	const { width } = useElementSize(body);
 

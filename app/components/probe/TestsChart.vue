@@ -81,7 +81,7 @@
 </template>
 
 <script setup lang="ts">
-	import type { CartesianScaleOptions, Chart as ChartJs, FontSpec, LineElement, Plugin, Scale, TooltipModel } from 'chart.js';
+	import type { CartesianScaleOptions, Chart as ChartJs, FontSpec, LineElement, Plugin, Scale, ScriptableLineSegmentContext, TooltipModel } from 'chart.js';
 	import { getHoverColor, toFont } from 'chart.js/helpers';
 	import isEqual from 'lodash/isEqual';
 	import Chart from 'primevue/chart';
@@ -152,12 +152,16 @@
 		return isDimmed(label) ? '1f' : '9e';
 	};
 
+	// Days without any tests show only the zero line of the grid.
+	const segmentColor = ({ p0DataIndex, p1DataIndex }: ScriptableLineSegmentContext) => pointTotals.value[p0DataIndex] || pointTotals.value[p1DataIndex] ? undefined : 'transparent';
+
 	// The chart calls the highlight styles on each update, so a new highlight animates in place instead of rebuilding it.
 	const areaStyle = (color: string, seriesIndex: number, label: string) => ({
 		fill: seriesIndex === 0 ? 'origin' : '-1',
 		backgroundColor: () => `${color}${areaOpacity(label)}`,
 		borderColor: color,
 		borderWidth: () => isDimmed(label) ? 0 : LINE_WIDTH,
+		segment: { borderColor: segmentColor },
 		clip: LINE_WIDTH / 2,
 		pointRadius: 0,
 		pointHoverRadius: () => isDimmed(label) ? 0 : 4,
@@ -192,13 +196,12 @@
 
 				ctx.save();
 				ctx.beginPath();
-				line.path(ctx);
-				lowerEdge.slice().reverse().forEach(({ x, y }) => ctx.lineTo(x!, y!));
+				[ ...line.points, ...lowerEdge.slice().reverse() ].forEach(({ x, y }) => ctx.lineTo(x!, y!));
 				ctx.clip();
 
 				// the clip leaves only the half of the stroke inside the band
 				ctx.beginPath();
-				line.path(ctx);
+				line.points.forEach(({ x, y }) => ctx.lineTo(x!, y!));
 				ctx.globalAlpha = opacity;
 				ctx.strokeStyle = cardBackground.value;
 				ctx.lineWidth = 3;

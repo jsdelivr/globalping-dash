@@ -53,15 +53,16 @@
 				<!-- a wide chart puts two legend items in each row -->
 				<ul class="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-2 text-sm sm:grid-cols-[repeat(2,auto_minmax(0,1fr)_auto_auto)] md:grid-cols-[auto_minmax(0,1fr)_auto_auto] 2xl:grid-cols-[repeat(2,auto_minmax(0,1fr)_auto_auto)]">
 					<li
-						v-for="(item, index) in legend"
+						v-for="(item, index) in seriesTotals"
 						:key="item.label"
 						class="col-span-4 grid grid-cols-subgrid items-center"
 						:class="{ 'sm:pl-5 md:pl-0 2xl:pl-5': index % 2 }"
 					>
 						<button
 							type="button"
-							class="col-span-4 -mx-2 -my-1 grid grid-cols-subgrid items-center rounded-md px-2 py-1 text-left transition-opacity hover:bg-surface-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary dark:hover:bg-dark-700"
-							:class="{ 'opacity-40': highlighted && highlighted !== item.label, 'bg-surface-100 dark:bg-dark-700': pinned === item.label }"
+							class="relative col-span-4 -mx-2 -my-1 grid grid-cols-subgrid items-center rounded-md px-2 py-1 text-left transition-opacity focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary enabled:hover:bg-surface-100 dark:enabled:hover:bg-dark-700"
+							:class="{ 'opacity-40': highlighted && highlighted !== item.label, 'bg-surface-100 dark:bg-dark-700': pinned === item.label && item.total }"
+							:disabled="!item.total"
 							:aria-pressed="pinned === item.label"
 							@pointerenter="previewHighlight($event, item.label)"
 							@pointerleave="previewHighlight($event, undefined)"
@@ -80,7 +81,7 @@
 </template>
 
 <script setup lang="ts">
-	import type { CartesianScaleOptions, Chart as ChartJs, FontSpec, Plugin, Scale, TooltipModel } from 'chart.js';
+	import type { CartesianScaleOptions, Chart as ChartJs, FontSpec, LineElement, Plugin, Scale, ScriptableLineSegmentContext, TooltipModel } from 'chart.js';
 	import { getHoverColor, toFont } from 'chart.js/helpers';
 	import isEqual from 'lodash/isEqual';
 	import Chart from 'primevue/chart';
@@ -118,19 +119,18 @@
 	})));
 
 	const total = computed(() => seriesTotals.value.reduce((sum, item) => sum + item.total, 0));
-	const legend = computed(() => seriesTotals.value.filter(item => item.total > 0));
 
 	const pointTotals = computed(() => props.labels.map((_, dataIndex) => props.series.reduce((sum, { data }) => sum + data[dataIndex]!, 0)));
 
 	const cardBackground = computed(() => appearance.theme === 'dark' ? dark800 : '#ffffff');
 
-	// A legend item highlights its band while the mouse is over it, and a click keeps it highlighted.
+	// A legend item highlights its band while the mouse is over it, and a click keeps it highlighted; a series without tests has no band.
 	const previewed = ref<string>();
 	const pinned = ref<string>();
 
 	const highlighted = computed(() => {
 		const label = previewed.value ?? pinned.value;
-		return legend.value.some(item => item.label === label) ? label : undefined;
+		return seriesTotals.value.some(item => item.label === label && item.total) ? label : undefined;
 	});
 
 	// a tap on a touch screen would leave its preview behind, so only a mouse previews
@@ -140,20 +140,34 @@
 		}
 	};
 
-	const areaStyle = (color: string, seriesIndex: number, label: string) => {
-		const dimmed = highlighted.value !== undefined && highlighted.value !== label;
+	const LINE_WIDTH = 1.5;
 
-		return {
-			fill: seriesIndex === 0 ? 'origin' : '-1',
-			backgroundColor: dimmed ? `${bluegray400.trim()}33` : `${color}80`,
-			borderColor: color,
-			borderWidth: dimmed ? 0 : 1.5,
-			pointRadius: 0,
-			pointHoverRadius: dimmed ? 0 : 4,
-			pointHoverBackgroundColor: getHoverColor(color),
-			pointHoverBorderColor: cardBackground.value,
-		};
+	const isDimmed = (label: string) => highlighted.value !== undefined && highlighted.value !== label;
+
+	const areaOpacity = (label: string) => {
+		if (!highlighted.value) {
+			return '80';
+		}
+
+		return isDimmed(label) ? '1f' : '9e';
 	};
+
+	// Days without any tests show only the zero line of the grid.
+	const segmentColor = ({ p0DataIndex, p1DataIndex }: ScriptableLineSegmentContext) => pointTotals.value[p0DataIndex] || pointTotals.value[p1DataIndex] ? undefined : 'transparent';
+
+	// The chart calls the highlight styles on each update, so a new highlight animates in place instead of rebuilding it.
+	const areaStyle = (color: string, seriesIndex: number, label: string) => ({
+		fill: seriesIndex === 0 ? 'origin' : '-1',
+		backgroundColor: () => `${color}${areaOpacity(label)}`,
+		borderColor: color,
+		borderWidth: () => isDimmed(label) ? 0 : LINE_WIDTH,
+		segment: { borderColor: segmentColor },
+		clip: LINE_WIDTH / 2,
+		pointRadius: 0,
+		pointHoverRadius: () => isDimmed(label) ? 0 : 4,
+		pointHoverBackgroundColor: getHoverColor(color),
+		pointHoverBorderColor: cardBackground.value,
+	});
 
 	const chartData = computed(() => ({
 		labels: props.labels,
@@ -163,6 +177,39 @@
 			...areaStyle(color, seriesIndex, label),
 		})),
 	}));
+
+	// While a band is highlighted, thin gaps in the card's color separate the other bands, fading in as their lines disappear.
+	const bandGaps: Plugin<'line'> = {
+		id: 'bandGaps',
+		beforeDatasetsDraw: (chart) => {
+			const { ctx, chartArea } = chart;
+			const lines = props.series.map((_, index) => chart.getDatasetMeta(index).dataset as LineElement);
+
+			lines.forEach((line, index) => {
+				const opacity = 1 - line.options.borderWidth / LINE_WIDTH;
+
+				if (!opacity) {
+					return;
+				}
+
+				const lowerEdge = lines[index - 1]?.points ?? line.points.map(({ x }) => ({ x, y: chartArea.bottom }));
+
+				ctx.save();
+				ctx.beginPath();
+				[ ...line.points, ...lowerEdge.slice().reverse() ].forEach(({ x, y }) => ctx.lineTo(x!, y!));
+				ctx.clip();
+
+				// the clip leaves only the half of the stroke inside the band
+				ctx.beginPath();
+				line.points.forEach(({ x, y }) => ctx.lineTo(x!, y!));
+				ctx.globalAlpha = opacity;
+				ctx.strokeStyle = cardBackground.value;
+				ctx.lineWidth = 3;
+				ctx.stroke();
+				ctx.restore();
+			});
+		},
+	};
 
 	const hoverLine = createHoverLinePlugin(() => ({
 		color: appearance.theme === 'dark' ? 'rgba(255, 255, 255, 0.4)' : 'rgba(0, 0, 0, 0.4)',
@@ -212,8 +259,8 @@
 
 		tooltip.value = {
 			title: props.labels[dataIndex]!,
-			// every series in the legend gets a row, zeros included, so the tooltip keeps its size from point to point
-			rows: legend.value.map(({ label, color, data }) => ({ label, color, value: data[dataIndex]! })),
+			// every series gets a row, zeros included, so the tooltip keeps its size from point to point
+			rows: seriesTotals.value.map(({ label, color, data }) => ({ label, color, value: data[dataIndex]! })),
 			total: pointTotals.value[dataIndex]!,
 			left: tooltip.value?.left ?? 0,
 			// an open tooltip glides to the next point along with the hover line; a new one appears in place
@@ -239,9 +286,11 @@
 				grownLabels = this.data.labels;
 			},
 		},
+		transitions: { highlight: { animation: { duration: 300 } } },
 		maintainAspectRatio: false,
 		interaction: { mode: 'index' as const, intersect: false },
 		plugins: {
+			filler: { drawTime: 'beforeDatasetsDraw' as const },
 			legend: { display: false },
 			tooltip: {
 				enabled: false,
@@ -293,14 +342,15 @@
 		},
 	};
 
-	const plugins = [ hoverLine, clearTooltip ];
+	const plugins = [ bandGaps, hoverLine, clearTooltip ];
 
 	const body = useTemplateRef<HTMLElement>('body');
 	const chart = useTemplateRef<InstanceType<typeof Chart>>('chart');
 
 	watch(() => props.axisWidth, () => chart.value?.refresh());
+	watch(highlighted, () => chart.value?.getChart()?.update('highlight'));
 
-	// A type change keeps the chart's height, so a shorter legend doesn't shift the page and close the open type filter.
+	// A type change keeps the chart's height, so the empty text doesn't shift the page and close the open type filter.
 	const heldHeight = ref<string>();
 	const { width } = useElementSize(body);
 

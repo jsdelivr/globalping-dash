@@ -1,14 +1,11 @@
-import { crc32 } from 'node:zlib';
-import { measurementId, probeEvents } from '#server/mocks/probe-logs';
-import { PROBE_TEST_TYPES } from '~/utils/probe-test-stats';
+import { probeEvents } from '#server/mocks/probe-logs';
 
 const INTERVAL = 2000;
 const SLOTS_PER_CYCLE = 10 * 60 * 1000 / INTERVAL;
-const HISTORY_SIZE = 25_000;
+const HISTORY_SIZE = 30 * 24 * 60 * 60 * 1000 / INTERVAL;
 const PAGE_SIZE = 1000;
 
 export default defineEventHandler((event) => {
-	const probeId = getRouterParam(event, 'id');
 	const { after, before, scopes, search } = getQuery(event);
 	const selectedScopes = typeof scopes === 'string' && scopes ? scopes.split(',') : [];
 	const query = typeof search === 'string' ? search.toLowerCase() : '';
@@ -22,18 +19,13 @@ export default defineEventHandler((event) => {
 	let hasOlder = false;
 
 	for (let id = start; id > end; id--) {
-		const key = `${probeId}:${id}`;
 		const sample = probeEvents.get(id % SLOTS_PER_CYCLE);
-		const scope = sample?.scope ?? 'general';
 
-		if (selectedScopes.length && !selectedScopes.includes(scope)) {
+		if (!sample || (selectedScopes.length && !selectedScopes.includes(sample.scope))) {
 			continue;
 		}
 
-		const type = PROBE_TEST_TYPES[crc32(key) % PROBE_TEST_TYPES.length];
-		const message = sample?.message ?? `${type} request ${measurementId(key, id * INTERVAL)} received.`;
-
-		if (query && !message.toLowerCase().includes(query)) {
+		if (query && !sample.message.toLowerCase().includes(query)) {
 			continue;
 		}
 
@@ -43,7 +35,7 @@ export default defineEventHandler((event) => {
 		}
 
 		firstId = String(id);
-		logs.push({ scope, level: sample?.level ?? 'debug', message, timestamp: new Date(id * INTERVAL).toISOString() });
+		logs.push({ scope: sample.scope, level: sample.level, message: sample.message, timestamp: new Date(id * INTERVAL).toISOString() });
 	}
 
 	return { logs: logs.reverse(), firstId, lastId: String(latest), hasOlder };

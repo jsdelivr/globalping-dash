@@ -1,5 +1,7 @@
 import throttle from 'lodash/throttle';
-import type { CaptureProbeLogHistoryViewport, StoredProbeLog } from '~/composables/useProbeLogStream';
+import type { CaptureCursorStreamHistoryViewport } from '~/composables/useCursorStream';
+import type { StoredProbeLog } from '~/composables/useProbeLogStream';
+import { findVisibleRows } from '~/utils/visible-rows';
 
 export const MAX_DISPLAYED_LOGS = 5000;
 
@@ -13,7 +15,7 @@ interface ProbeLogViewportOptions {
 	detachedFromLiveEdge: MaybeRefOrGetter<boolean>;
 	followingLiveTail: Ref<boolean>;
 	canLoadOlderLogs: MaybeRefOrGetter<boolean>;
-	requestOlderLogs: (captureViewport: CaptureProbeLogHistoryViewport) => void;
+	requestOlderLogs: (captureViewport: CaptureCursorStreamHistoryViewport) => void;
 	requestLatestBootstrap: () => void;
 	tailRevision: MaybeRefOrGetter<number>;
 }
@@ -52,28 +54,8 @@ export const useProbeLogViewport = ({
 			return null;
 		}
 
-		const containerBounds = container.getBoundingClientRect();
 		const rows = container.querySelectorAll<HTMLElement>('[data-log-key]');
-
-		// Log rows are ordered vertically, including rows with multiline messages.
-		const findBoundary = (isPastBoundary: (bounds: DOMRect) => boolean, start = 0) => {
-			let end = rows.length;
-
-			while (start < end) {
-				const middle = Math.floor((start + end) / 2);
-
-				if (isPastBoundary(rows[middle]!.getBoundingClientRect())) {
-					end = middle;
-				} else {
-					start = middle + 1;
-				}
-			}
-
-			return start;
-		};
-
-		const firstVisible = findBoundary(bounds => bounds.bottom > containerBounds.top);
-		const visibleEnd = findBoundary(bounds => bounds.top >= containerBounds.bottom, firstVisible);
+		const { firstVisible, visibleEnd } = findVisibleRows(container, rows);
 
 		if (firstVisible === visibleEnd) {
 			return null;
@@ -124,7 +106,7 @@ export const useProbeLogViewport = ({
 	};
 
 	// Share one response-time snapshot between the eviction check and scroll restoration.
-	const captureHistoryViewport: CaptureProbeLogHistoryViewport = () => {
+	const captureHistoryViewport: CaptureCursorStreamHistoryViewport = () => {
 		const anchor = captureViewport();
 
 		return {

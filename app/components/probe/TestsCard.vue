@@ -47,7 +47,7 @@
 								:options="typeOptions"
 								option-label="label"
 								option-value="value"
-								:option-disabled="isTypeOptionDisabled"
+								:option-disabled="isSoleSelected(types)"
 								:show-toggle-all="false"
 								class="w-32 xl:w-40"
 								:pt="{
@@ -78,6 +78,7 @@
 	import { useAppearance } from '~/store/appearance';
 	import { formatNumber } from '~/utils/format-number';
 	import { formatShare } from '~/utils/format-share';
+	import { minDelay } from '~/utils/min-delay';
 	import { pluralize } from '~/utils/pluralize';
 	import {
 		getProbeTestStatsRange,
@@ -88,8 +89,8 @@
 		PROBE_TEST_TYPES,
 		toProbeTestStatsApiPeriod,
 		type ProbeTestStatsBucket,
-		type ProbeTestType,
 	} from '~/utils/probe-test-stats';
+	import { isSoleSelected } from '~/utils/query-list';
 
 	const props = defineProps<{
 		probeId: string;
@@ -110,11 +111,11 @@
 	const { data: points, error, status, refresh } = await useLazyAsyncData(`probe-test-stats-${props.probeId}`, async (_nuxtApp, { signal }) => {
 		const range = getProbeTestStatsRange(period.value, Date.now());
 
-		const { stats } = await $fetch<{ stats: ProbeTestStatsBucket[] }>(`${probeDataUrl}/${props.probeId}/stats`, {
+		const { stats } = await minDelay($fetch<{ stats: ProbeTestStatsBucket[] }>(`${probeDataUrl}/${props.probeId}/stats`, {
 			query: { period: toProbeTestStatsApiPeriod(period.value) },
 			credentials: 'include',
 			signal,
-		});
+		}));
 
 		return groupProbeTestStats(stats, range);
 	}, {
@@ -127,8 +128,6 @@
 	const labels = computed(() => points.value.map(point => point.label));
 	const typesFiltered = computed(() => types.value.length < PROBE_TEST_TYPES.length);
 	const selectedTypesLabel = computed(() => types.value.map(type => PROBE_TEST_TYPE_SERIES[type].label).join(', '));
-
-	const isTypeOptionDisabled = (option: { value: ProbeTestType }) => types.value.length === 1 && types.value[0] === option.value;
 
 	const typeSeries = computed(() => PROBE_TEST_TYPES.map(testType => ({
 		label: PROBE_TEST_TYPE_SERIES[testType].label,

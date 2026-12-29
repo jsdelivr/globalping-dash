@@ -75,18 +75,18 @@
 
 	// Owns API requests, live polling, history pages, and the in-memory log cache.
 	const {
-		loadedLogs,
-		loadedLogCount,
+		items: loadedLogs,
+		itemCount: loadedLogCount,
 		pending,
 		initialLoadPending,
-		logsLoadFailed,
+		loadFailed: logsLoadFailed,
 		filterReplacementPending,
 		historyLoadPending,
 		detachedFromLiveEdge,
-		canLoadOlderLogs,
-		tailRevision,
+		canLoadOlder: canLoadOlderLogs,
+		liveRevision: tailRevision,
 		onFiltersApplied,
-		requestOlderLogs,
+		requestOlder: requestOlderLogs,
 		requestLatestBootstrap,
 	} = useProbeLogStream({
 		probeId: () => props.probeId,
